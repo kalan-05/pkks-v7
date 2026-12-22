@@ -7,6 +7,10 @@ DirectoryIndex index.php index.html
 # Единая публичная страница. При публикации добавить блок к правилам хостинга.
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # На Beget TLS завершается перед Apache. Сразу возвращаем защищённый адрес.
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?pkks\.spb\.ru(?::[0-9]+)?$ [NC]
+    RewriteCond %{THE_REQUEST} \s/+index\.(html|php)[?\s] [NC]
+    RewriteRule ^index\.(html|php)$ https://pkks.spb.ru/ [R=301,L]
     RewriteCond %{THE_REQUEST} \s/+index\.(html|php)[?\s] [NC]
     RewriteRule ^index\.(html|php)$ / [R=301,L]
 </IfModule>
