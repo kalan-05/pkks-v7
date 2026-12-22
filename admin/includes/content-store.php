@@ -123,9 +123,15 @@ function pkks_store_section(string $section, array $request): array
                         $target = dirname(__DIR__,2) . '/' . $next['image'];
                         pkks_replace_file($target, $png);
                         $newFiles[] = $target;
+                        $next['imageBinding'] = pkks_payment_binding($old['url'], $png);
+                    } elseif (isset($old['imageBinding'])) {
+                        $next['imageBinding'] = $old['imageBinding'];
                     }
                     pkks_check(!$next['enabled'] || $next['image'] !== '', 'Выберите оригинал банковского кода и проверьте его.');
                 }
+            }
+            if ($section === 'payment') {
+                pkks_check(pkks_payment_matches($next), 'Изображение не соответствует ссылке. Загрузите проверенный код заново.');
             }
             $backup = $folder . '/edit-' . (new DateTimeImmutable())->format('Ymd-His-u') . '-' . bin2hex(random_bytes(4)) . '.json';
             pkks_replace_file($backup, pkks_json_public($old));

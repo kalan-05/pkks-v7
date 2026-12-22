@@ -351,10 +351,74 @@
   }
 }
 
-.office-route, .payment-code { display: grid; justify-items: center; text-align: center; gap: 20px; overflow-wrap: anywhere; }
-.office-route { padding: clamp(20px, 4vw, 48px); background: var(--background_card); color: var(--text_color_fon_light); border-radius: 20px; }
-.office-route a { max-width: 100%; text-decoration: none; white-space: normal; }
-.payment-code { margin: 24px auto; max-width: 340px; }
-.payment-code img { width: min(100%, 300px); height: auto; image-rendering: pixelated; }
-.contacts-payment__container { flex-wrap: wrap; }
+.office-route { margin-top: 20px; }
+.office-route .details-list__action { background: var(--fon_light); color: var(--fon_dark); max-width: 100%; text-decoration: none; white-space: normal; }
 .contacts-list, .site-footer, .contacts-content { overflow-wrap: anywhere; }
+
+/* Диалог вынесен за пределы прокручиваемой сцены. */
+html.sbp-open, html.sbp-open body { overflow: hidden !important; }
+.sbp {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(432px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 30px clamp(16px, 4vw, 32px) 26px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--border-radius);
+  color: var(--text_color_fon_light);
+  background: var(--text_color_fon_dark);
+  font: 500 1rem/1.5 var(--font-primary);
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 24px 72px rgba(1, 0, 28, .24);
+}
+.sbp:not([open]) { display: none; }
+.sbp::backdrop { background: rgba(1, 0, 28, .68); }
+.sbp h2 { font: 700 1.5rem/1.25 var(--font-primary); margin: 0 26px 12px; }
+.sbp p { margin: 0 auto; max-width: 320px; }
+.sbp__close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.sbp__close:hover { background: var(--fon_light); }
+.sbp__code {
+  display: block;
+  width: min(100%, 294px);
+  height: auto;
+  margin: 8px auto;
+  image-rendering: pixelated;
+}
+#sbp-check { font-size: .9375rem; }
+.sbp__direct {
+  display: block;
+  margin-top: 22px;
+  padding: 15px 14px;
+  background: var(--fon_dark);
+  color: var(--text_color_fon_dark);
+  border-radius: var(--border-radius);
+  font-size: .9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.sbp__direct:hover { text-decoration: underline; }
+.sbp :focus-visible { outline: 3px solid var(--fon_dark); outline-offset: 2px; }
+@media (max-width: 380px) {
+  .sbp h2 { font-size: 1.25rem; }
+}

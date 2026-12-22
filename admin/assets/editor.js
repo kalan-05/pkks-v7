@@ -11,6 +11,7 @@
   let busy = false;
   let matrix = '';
   let pending = false;
+  let paymentFile = null;
   let newer = null;
 
   function node(parent, tag, text = '', cls = '') {
@@ -282,7 +283,7 @@
     if(draft.image) picture(pane,draft.image,'Сохранённый банковский код');
     const message=hint(box,'Загрузка не отправляет изображение сторонним сервисам.');
     selectFile(box,'Банковский код · PNG, JPEG или WebP',async file=>{
-      pending=true;matrix='';change();release(pane);pane.replaceChildren();picture(pane,file,'Новый банковский код');
+      paymentFile=file;pending=true;matrix='';change();release(pane);pane.replaceChildren();picture(pane,file,'Новый банковский код');
       message.textContent='Проверяем совпадение…';
       lock(true);
       try {
@@ -296,7 +297,7 @@
         status('Код не принят. Выберите другой файл или отмените изменения.',true);
       } finally {lock(false);}
     });
-    field(box,draft,'enabled','Показывать проверенный код на сайте','checkbox');
+    field(box,draft,'enabled','Открывать проверенный код по кнопке оплаты на компьютерах и планшетах','checkbox');
   }
 
   function release(parent) {
@@ -323,7 +324,10 @@
     const body=dialog('Предпросмотр · '+state.title);
     for (const item of fields.querySelectorAll('h2,h3,.editor-field,img,.editor-help')) {
       if (item.tagName==='IMG') {
-        const file=files.get(item.closest('[data-item]')?.dataset.item); picture(body,file||item.src.replace(location.origin+'/',''),item.alt);continue;
+        // У предпросмотра свой адрес файла, не зависящий от миниатюры формы.
+        const file=paymentFile || files.get(item.closest('[data-item]')?.dataset.item);
+        picture(body,file || item.getAttribute('src').replace(/^\//,''),item.alt);
+        continue;
       }
       const el=item.querySelector('input,select,textarea');
       if(!el){node(body,item.tagName==='P'?'p':'h3',item.textContent);continue;}
@@ -334,7 +338,7 @@
   }
   function reset(snapshot=state) {
     Object.assign(state,snapshot);draft=structuredClone(state.data);
-    files.clear();matrix='';pending=false;dirty=false;newer=null;
+    files.clear();matrix='';pending=false;paymentFile=null;dirty=false;newer=null;
     $('conflict').hidden=true;render();
   }
   async function request(body) {

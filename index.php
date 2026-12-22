@@ -65,7 +65,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
   <link rel="stylesheet" href="css/4_services.css?v=122r1">
   <link rel="stylesheet" href="css/5_price.css?v=122r1">
   <link rel="stylesheet" href="css/6_details.css?v=122r1">
-  <link rel="stylesheet" href="css/7_contacts.css?v=122r1">
+  <link rel="stylesheet" href="css/7_contacts.css?v=124r1">
 
   <!-- Fonts Preload -->
   <link rel="preload" href="./font/manrope-cyrillic-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -89,6 +89,9 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
   <script defer src="js/gsap-scroll-smoother.js?v=036e"></script>
   <script defer src="js/header.js?v=036a"></script>
   <script defer src="js/requisites-actions.js?v=122r1"></script>
+  <?php if ($payment['enabled'] && $payment['image'] !== ''): ?>
+  <script defer src="js/payment.js?v=124r1"></script>
+  <?php endif; ?>
 </head>
 
 <body>
@@ -318,10 +321,6 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
           <div class="contacts-payment__container container">
             <h2 class="contacts-payment__title"><?= pkks_escape($text['payment']) ?></h2>
 
-            <?php if ($payment['enabled'] && $payment['image'] !== ''): ?>
-              <figure class="payment-code"><img src="<?= pkks_escape($payment['image']) ?>" alt="Банковский код для оплаты через СБП">
-                <figcaption>Сканируйте в приложении банка. Перед оплатой проверьте получателя и сумму.</figcaption></figure>
-            <?php endif; ?>
             <a class="contacts-payment__button"
                href="<?= pkks_escape($payment['url']) ?>"
               target="_blank" rel="noopener noreferrer">
@@ -352,6 +351,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
                     </li>
                     <?php if ($org['schedule'] !== ''): ?><li><?= pkks_escape($org['schedule']) ?></li><?php endif; ?>
                   </ul>
+                  <div class="office-route"><a class="details-list__action details-list__action--primary" href="<?= pkks_escape(pkks_route($org)) ?>" target="_blank" rel="noopener noreferrer">Построить маршрут</a></div>
                 </div>
               </div>
               <div class="imgEntrance">
@@ -368,11 +368,9 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
       </section>
 
       <div class="map container">
-        <div class="office-route">
-          <p><?= pkks_escape($org['office']) ?></p>
-          <a class="details-list__action details-list__action--primary" href="<?= pkks_escape(pkks_route($org)) ?>" target="_blank" rel="noopener noreferrer">Построить маршрут</a>
-        </div>
-
+        <iframe class="map__frame" title="Расположение офиса на карте"
+          src="https://yandex.ru/map-widget/v1/?um=constructor%3A54fa3fe17907d2a196ee2274f9720cd2dffe68a883ce18ccc644e6d43e6744dd&amp;source=constructor"
+          width="100%" height="500" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
       </div>
         </main>
@@ -412,6 +410,21 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
       </div>
     </div>
   </div>
+  <?php if ($payment['enabled'] && $payment['image'] !== ''): ?>
+  <!-- За пределами трансформируемого контейнера прокрутки. -->
+  <dialog class="sbp" id="sbp" aria-labelledby="sbp-title" aria-describedby="sbp-help sbp-check">
+    <button class="sbp__close" type="button" aria-label="Закрыть окно оплаты" autofocus>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <h2 id="sbp-title">Оплата через СБП</h2>
+    <p id="sbp-help">Откройте приложение банка на телефоне и отсканируйте QR-код.</p>
+    <img class="sbp__code" src="/<?= pkks_escape($payment['image']) ?>" alt="QR-код для оплаты через СБП">
+    <p id="sbp-check">Проверьте получателя перед подтверждением оплаты.</p>
+    <a class="sbp__direct" href="<?= pkks_escape($payment['url']) ?>" rel="noreferrer">Перейти к оплате на этом устройстве</a>
+  </dialog>
+  <?php endif; ?>
 </body>
 
 </html>

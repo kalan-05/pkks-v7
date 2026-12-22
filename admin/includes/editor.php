@@ -76,5 +76,5 @@ pkks_admin_render_topbar($titles[$section], 'Управление сайтом')
     <h2 id="dialog-title"></h2><div id="dialog-body"></div>
 </dialog>
 <script id="initial" type="application/json"><?= pkks_json_public($state) ?></script>
-<script src="/admin/assets/editor.js?v=<?= filemtime(dirname(__DIR__) . '/assets/editor.js') ?>" defer></script>
+<script src="/admin/assets/editor.js?v=124r1-<?= filemtime(dirname(__DIR__) . '/assets/editor.js') ?>" defer></script>
 <?php pkks_admin_render_footer();

@@ -24,7 +24,33 @@ function pkks_content(string $section): array
     if ($initial !== null && !is_file($path)) {
         return $initial;
     }
-    return pkks_load_json($path) + ($initial ?? []);
+    $data = pkks_load_json($path) + ($initial ?? []);
+    if ($section === 'payment' && !pkks_payment_matches($data)) {
+        $data['enabled'] = false;
+        $data['image'] = '';
+        unset($data['imageBinding']);
+    }
+    return $data;
+}
+
+// Сохраняем связь с точными байтами адреса и PNG после проверки содержимого кода.
+function pkks_payment_binding(string $url, string $png): string
+{
+    return hash('sha256', $url . "\0" . $png);
+}
+
+function pkks_payment_matches(array $payment): bool
+{
+    $image = $payment['image'] ?? '';
+    if ($image === '') {
+        return empty($payment['enabled']);
+    }
+    if (!is_string($image) || !preg_match('~^img/team/payment-[a-f0-9]{24}\.png$~D', $image)) {
+        return false;
+    }
+    $png = @file_get_contents(dirname(__DIR__) . '/' . $image, false, null, 0, 1048577);
+    return is_string($png) && strlen($png) <= 1048576 && is_string($payment['url'] ?? null)
+        && ($payment['imageBinding'] ?? '') === pkks_payment_binding($payment['url'], $png);
 }
 
 function pkks_json_public(array $data): string
