@@ -9,7 +9,7 @@ index.php index.html
 includes/content.php includes/site-defaults.php includes/requisites.php
 includes/render-prices.php includes/render-team.php
 css/2_about.css css/4_services.css css/5_price.css css/6_details.css css/7_contacts.css css/nav.css
-js/requisites-actions.js js/payment.js
+js/requisites-actions.js js/payment.js js/contact-map.js
 admin/accept-invite.php admin/index.php admin/prices.php admin/request-password-reset.php
 admin/reset-password.php admin/services.php admin/team.php admin/organization.php
 admin/payment.php admin/texts.php

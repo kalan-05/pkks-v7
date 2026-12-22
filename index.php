@@ -89,6 +89,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
   <script defer src="js/gsap-scroll-smoother.js?v=036e"></script>
   <script defer src="js/header.js?v=036a"></script>
   <script defer src="js/requisites-actions.js?v=122r1"></script>
+  <script defer src="js/contact-map.js?v=124r1"></script>
   <?php if ($payment['enabled'] && $payment['image'] !== ''): ?>
   <script defer src="js/payment.js?v=124r1"></script>
   <?php endif; ?>
