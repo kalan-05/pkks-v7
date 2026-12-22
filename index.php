@@ -1,11 +1,23 @@
 <?php
 declare(strict_types=1);
 
+// При прямом обращении к файлу сохраняем строку запроса. Якорь наследует браузер.
+if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) === '/index.php') {
+    $query = $_SERVER['QUERY_STRING'] ?? '';
+    header('Location: /' . ($query === '' ? '' : '?' . $query), true, 301);
+    exit;
+}
+
 require_once __DIR__ . '/includes/bootstrap.php';
 
 $teamData = pkks_load_json(__DIR__ . '/data/team.json');
 $servicesData = pkks_load_json(__DIR__ . '/data/services.json');
 $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
+require_once __DIR__ . '/includes/content.php';
+$org = pkks_organization();
+$text = pkks_content('texts');
+$payment = pkks_content('payment');
+$pricesData = pkks_prices_public($pricesData, $org, $text);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -15,45 +27,45 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- TITLE -->
-  <title>Правовая контора К. Сопрачева — юридические услуги в Санкт-Петербурге</title>
+  <title><?= pkks_meta($text['pageTitle'], $org) ?></title>
   <!-- FAVICON -->
   <link rel="icon" href="img/1Logo.svg">
 
   <!-- BASIC SEO -->
   <meta name="description"
-    content="Правовая контора К. Сопрачева — юридическое сопровождение бизнеса и граждан: договоры, представительство в суде, недвижимость, налоговое и трудовое право. Санкт-Петербург. Тел.: +7 (812) 430-28-84">
+    content="<?= pkks_meta($text['meta'], $org) ?>">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://pkks.spb.ru/">
 
   <!-- OPEN GRAPH -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
-  <meta property="og:site_name" content="Правовая контора К. Сопрачева">
-  <meta property="og:title" content="Правовая контора К. Сопрачева — юридические услуги в Санкт-Петербурге">
+  <meta property="og:site_name" content="<?= pkks_escape($org['short']) ?>">
+  <meta property="og:title" content="<?= pkks_meta($text['pageTitle'], $org) ?>">
   <meta property="og:description"
-    content="Юридическое сопровождение бизнеса и граждан. Договоры, суды, недвижимость, налоги. Санкт-Петербург. Тел.: +7 (812) 430-28-84">
+    content="<?= pkks_meta($text['social'], $org) ?>">
   <meta property="og:image" content="/img/og-cover.png">
   <meta property="og:url" content="https://pkks.spb.ru/">
 
   <!-- TWITTER -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Правовая контора К. Сопрачева — юридические услуги в Санкт-Петербурге">
+  <meta name="twitter:title" content="<?= pkks_meta($text['pageTitle'], $org) ?>">
   <meta name="twitter:description"
-    content="Юридическое сопровождение бизнеса и граждан. Договоры, суды, недвижимость, налоги. Санкт-Петербург. Тел.: +7 (812) 430-28-84">
+    content="<?= pkks_meta($text['social'], $org) ?>">
   <meta name="twitter:image" content="/img/og-cover.png">
 
   <!-- CSS -->
   <link rel="stylesheet" href="css/normalize.css">
-  <link rel="stylesheet" href="css/nav.css?v=033a">
+  <link rel="stylesheet" href="css/nav.css?v=122r1">
   <link rel="stylesheet" href="css/root.css?v=017a-r5">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/1_hero-section.css?v=008g">
-  <link rel="stylesheet" href="css/2_about.css?v=041a-r2">
+  <link rel="stylesheet" href="css/2_about.css?v=122r1">
   <link rel="stylesheet" href="css/3_history.css?v=017a-r5">
-  <link rel="stylesheet" href="css/4_services.css?v=017a-r5">
-  <link rel="stylesheet" href="css/5_price.css?v=017a-r5">
-  <link rel="stylesheet" href="css/6_details.css?v=040a">
-  <link rel="stylesheet" href="css/7_contacts.css?v=017a-r6">
+  <link rel="stylesheet" href="css/4_services.css?v=122r1">
+  <link rel="stylesheet" href="css/5_price.css?v=122r1">
+  <link rel="stylesheet" href="css/6_details.css?v=122r1">
+  <link rel="stylesheet" href="css/7_contacts.css?v=122r1">
 
   <!-- Fonts Preload -->
   <link rel="preload" href="./font/manrope-cyrillic-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -65,35 +77,8 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
 
   <!-- JSON-LD: LegalService -->
   <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "LegalService",
-      "name": "Правовая контора К. Сопрачева",
-      "url": "https://pkks.spb.ru/",
-      "telephone": "+7-812-430-28-84",
-      "email": "soprachev@pkks.spb.ru",
-      "image": "/img/og-cover.png",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Санкт-Петербург",
-        "addressCountry": "RU",
-        "postalCode": "197374",
-        "streetAddress": "ул. Савушкина, д. 115, корп. 1, пом. 24Н"
-      },
-      "openingHoursSpecification": {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday"
-        ],
-        "opens": "10:00",
-        "closes": "18:00"
-      },
-      "priceRange": "₽₽"
-    }
+    <?= pkks_json_public(pkks_structured($org)) ?>
+
   </script>
 
   <!-- JS (defer) -->
@@ -103,7 +88,7 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
   <script defer src="vendor/gsap/ScrollSmoother.min.js?v=3.15.0"></script>
   <script defer src="js/gsap-scroll-smoother.js?v=036e"></script>
   <script defer src="js/header.js?v=036a"></script>
-  <script defer src="js/requisites-actions.js?v=040a-r9"></script>
+  <script defer src="js/requisites-actions.js?v=122r1"></script>
 </head>
 
 <body>
@@ -113,40 +98,40 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
     <header id="header" class="header">
       <div class="container header__container">
         <a href="./" class="logo">
-          <h2>НАМ ДОВЕРЯЮТ</h2>
+          <p class="logo-title"><?= pkks_escape($text['motto']) ?></p>
         </a>
         <nav class="menu" id="menu" aria-label="Основная навигация" aria-hidden="true">
           <ul class="menu__list">
             <li class="menu__item">
-              <a class="menu__link active" href="#link1" aria-current="page">О НАС
+              <a class="menu__link active" href="#link1" aria-current="page"><?= pkks_escape($text['about']) ?>
               </a>
             </li>
             <li class="menu__item">
-              <a class="menu__link" href="#link2">УСЛУГИ
+              <a class="menu__link" href="#link2"><?= pkks_escape($text['services']) ?>
               </a>
             </li>
             <li class="menu__item">
-              <a class="menu__link" href="#link3">ЦЕНА
+              <a class="menu__link" href="#link3"><?= pkks_escape($text['prices']) ?>
               </a>
             </li>
             <li class="menu__item">
-              <a class="menu__link" href="#link4">РЕКВИЗИТЫ
+              <a class="menu__link" href="#link4"><?= pkks_escape($text['details']) ?>
               </a>
             </li>
             <li class="menu__item">
-              <a class="menu__link" href="#link5">КОНТАКТЫ
+              <a class="menu__link" href="#link5"><?= pkks_escape($text['contacts']) ?>
               </a>
             </li>
             <li class="menu__item menu__item--phone">
-              <a class="menu__link menu__phone-link" href="tel:+78124302884">
-                +7 (812) 430-28-84
+              <a class="menu__link menu__phone-link" href="tel:<?= pkks_phone_uri($org['phone']) ?>">
+                <?= pkks_escape($org['phone']) ?>
               </a>
             </li>
           </ul>
         </nav>
-        <a class="header__phone" href="tel:+78124302884"
-          aria-label="Позвонить в правовую контору К. Сопрачева">
-          +7 (812) 430-28-84
+        <a class="header__phone" href="tel:<?= pkks_phone_uri($org['phone']) ?>"
+             aria-label="Позвонить · <?= pkks_escape($org['short']) ?>">
+                <?= pkks_escape($org['phone']) ?>
         </a>
         <button class="header__burger-btn" id="burger" aria-controls="menu" aria-expanded="false"
           aria-label="Открыть меню">
@@ -164,14 +149,14 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
                 <div class="hero-section__content" data-hero-depth>
                   <div class="hero-section__title">
                     <h1>
-                      <span class="hero-section__headline">ПРАВОВАЯ КОНТОРА</span>
-                      <span class="hero-section__headline">К.СОПРАЧЕВА</span>
+                      <span class="hero-section__headline"><?= pkks_escape($text['hero1']) ?></span>
+                      <span class="hero-section__headline"><?= pkks_escape($text['hero2']) ?></span>
                     </h1>
                   </div>
                   <div class="text-hero-section">
                     <h2>
-                      <span class="hero-section__subtitle">НАШИ УСЛУГИ ПОСТОЯННЫ,</span>
-                      <span class="hero-section__subtitle">ПОТОМУ ЧТО НАДЕЖНЫ</span>
+                      <span class="hero-section__subtitle"><?= pkks_escape($text['sub1']) ?></span>
+                      <span class="hero-section__subtitle"><?= pkks_escape($text['sub2']) ?></span>
                     </h2>
                   </div>
                 </div>
@@ -182,113 +167,103 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
       <div class="site-light-overlap" data-site-light-overlap>
         <section class="section-second-about container" data-about-overlap>
         <div class="section-second__title">
-          <h2 id="link1">О НАС</h2>
+          <h2 id="link1"><?= pkks_escape($text['about']) ?></h2>
         </div>
 
+          <?php if ($text['aboutLead'] !== ''): ?><p class="services__lead"><?= nl2br(pkks_escape($text['aboutLead'])) ?></p><?php endif; ?>
         <?= pkks_render_team($teamData) ?>
       </section>
 
       <section class="section-three-history">
         <div class="section-three-history__container container">
           <div class="title">
-            <h2>ИСТОРИЯ</h2>
+            <h2><?= pkks_escape($text['history']) ?></h2>
           </div>
-          <p class="section-three-history__lead">
-            Более 30 лет юридической практики в Санкт-Петербурге: от юридического кооператива до одной из первых
-            лицензированных правовых контор города.
-          </p>
+          <p class="section-three-history__lead"><?= pkks_escape($text['historyLead']) ?></p>
 
-          <div class="history-license" aria-label="Лицензия №7 от 07.07.94">
-            <div class="history-license__number">№7</div>
+          <div class="history-license" aria-label="<?= pkks_escape($text['license']) ?> · <?= pkks_escape($text['licenseDate']) ?>">
+            <div class="history-license__number"><?= pkks_escape($text['license']) ?></div>
             <div class="history-license__content">
-              <p class="history-license__subtitle">лицензия от 07.07.94</p>
-              <p>В 1994 году Правовая контора К. Сопрачева вошла в число первых десяти юридических фирм
-                Санкт-Петербурга, получивших лицензию Управления юстиции на оказание платных юридических услуг.</p>
+              <p class="history-license__subtitle"><?= pkks_escape($text['licenseDate']) ?></p>
+              <p><?= pkks_escape($text['licenseBody']) ?></p>
             </div>
           </div>
 
           <dl class="history-facts" aria-label="Ключевые исторические факты">
             <div class="history-facts__item">
-              <dt>1990</dt>
-              <dd>начало юридической практики</dd>
+              <dt><?= pkks_escape($text['fact1']) ?></dt>
+              <dd><?= pkks_escape($text['factNote1']) ?></dd>
             </div>
             <div class="history-facts__item">
-              <dt>№7</dt>
-              <dd>лицензия от 07.07.94</dd>
+              <dt><?= pkks_escape($text['fact2']) ?></dt>
+              <dd><?= pkks_escape($text['factNote2']) ?></dd>
             </div>
             <div class="history-facts__item">
-              <dt>300+</dt>
-              <dd>предприятий получили консультационные услуги</dd>
+              <dt><?= pkks_escape($text['fact3']) ?></dt>
+              <dd><?= pkks_escape($text['factNote3']) ?></dd>
             </div>
             <div class="history-facts__item">
-              <dt>70+</dt>
-              <dd>экономических споров разрешено третейским судом</dd>
+              <dt><?= pkks_escape($text['fact4']) ?></dt>
+              <dd><?= pkks_escape($text['factNote4']) ?></dd>
             </div>
           </dl>
 
           <div class="timeline-column">
             <ol class="timeline-box">
               <li class="timeline-content">
-                <time datetime="1990">1990</time>
+                <time><?= pkks_escape($text['event1Date']) ?></time>
                 <div class="content">
-                  <h3>Основание юридического кооператива «Гладиатор»</h3>
-                  <p>Десять выпускников и студентов старших курсов юридического факультета ЛГУ учредили юридический
-                    кооператив для правового обслуживания предприятий, учреждений и организаций города.</p>
+                  <h3><?= pkks_escape($text['event1Title']) ?></h3>
+                  <p><?= pkks_escape($text['event1Body']) ?></p>
                 </div>
               </li>
               <li class="timeline-content">
-                <time datetime="1993">1993</time>
+                <time><?= pkks_escape($text['event2Date']) ?></time>
                 <div class="content">
-                  <h3>Северо-Западная правовая контора</h3>
-                  <p>Юридический кооператив «Гладиатор» был переименован в кооператив «Северо-Западная правовая
-                    контора».</p>
+                  <h3><?= pkks_escape($text['event2Title']) ?></h3>
+                  <p><?= pkks_escape($text['event2Body']) ?></p>
                 </div>
               </li>
               <li class="timeline-content timeline-content--accent">
-                <time datetime="1994">1994</time>
+                <time><?= pkks_escape($text['event3Date']) ?></time>
                 <div class="content">
-                  <h3>Правовая контора К. Сопрачева и лицензия №7</h3>
-                  <p>На базе кооператива было создано ИЧП «Правовая контора К. Сопрачева». Контора вошла в число первых
-                    десяти юридических фирм Санкт-Петербурга, получивших лицензию Управления юстиции на оказание
-                    платных юридических услуг. Лицензия №7 от 07.07.94.</p>
+                  <h3><?= pkks_escape($text['event3Title']) ?></h3>
+                  <p><?= pkks_escape($text['event3Body']) ?></p>
                 </div>
               </li>
               <li class="timeline-content">
-                <time datetime="1996">1996</time>
+                <time><?= pkks_escape($text['event4Date']) ?></time>
                 <div class="content">
-                  <h3>Преобразование в ООО</h3>
-                  <p>ИЧП «Правовая контора К. Сопрачева» преобразовано в ООО «Правовая контора К. Сопрачева».</p>
+                  <h3><?= pkks_escape($text['event4Title']) ?></h3>
+                  <p><?= pkks_escape($text['event4Body']) ?></p>
                 </div>
               </li>
               <li class="timeline-content">
-                <time datetime="1997">1997</time>
+                <time><?= pkks_escape($text['event5Date']) ?></time>
                 <div class="content">
-                  <h3>Лицензия Министерства юстиции РФ</h3>
-                  <p>ООО «Правовая контора К. Сопрачева» получило лицензию Министерства юстиции Российской Федерации на
-                    оказание платных юридических услуг на всей территории Российской Федерации.</p>
+                  <h3><?= pkks_escape($text['event5Title']) ?></h3>
+                  <p><?= pkks_escape($text['event5Body']) ?></p>
                 </div>
               </li>
               <li class="timeline-content">
-                <time datetime="2000">2000–2017</time>
+                <time><?= pkks_escape($text['event6Date']) ?></time>
                 <div class="content">
-                  <h3>Постоянно действующий третейский суд</h3>
-                  <p>При ООО «Правовая контора К. Сопрачева» осуществлял арбитраж по экономическим спорам постоянно
-                    действующий третейский суд. За время работы он разрешил более 70 экономических споров.</p>
+                  <h3><?= pkks_escape($text['event6Title']) ?></h3>
+                  <p><?= pkks_escape($text['event6Body']) ?></p>
                 </div>
               </li>
               <li class="timeline-content">
-                <time datetime="2025">2025 год</time>
+                <time><?= pkks_escape($text['event7Date']) ?></time>
                 <div class="content">
-                  <h3>Управляющая организация личного фонда</h3>
-                  <p>ООО «Правовая контора К. Сопрачева» назначено организацией, выполняющей функции единоличного
-                    исполнительного органа личного фонда.</p>
+                  <h3><?= pkks_escape($text['event7Title']) ?></h3>
+                  <p><?= pkks_escape($text['event7Body']) ?></p>
                 </div>
               </li>
               <li class="timeline-content">
-                <time>Сегодня</time>
+                <time><?= pkks_escape($text['event8Date']) ?></time>
                 <div class="content">
-                  <h3>Практика юридического сопровождения</h3>
-                  <p>За всю историю работы консультационные услуги получили более 300 предприятий и многие граждане.</p>
+                  <h3><?= pkks_escape($text['event8Title']) ?></h3>
+                  <p><?= pkks_escape($text['event8Body']) ?></p>
                 </div>
               </li>
             </ol>
@@ -297,23 +272,18 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
       </section>
       <section class="section-four-services container">
         <div class="services__title">
-          <h2 id="link2">УСЛУГИ</h2>
+          <h2 id="link2"><?= pkks_escape($text['services']) ?></h2>
         </div>
-        <p class="services__lead">
-          Оказываем консультационные и представительские услуги организациям, предпринимателям и гражданам.
-        </p>
+        <p class="services__lead"><?= pkks_escape($text['servicesLead']) ?></p>
         <?= pkks_render_services($servicesData) ?>
       </section>
 
       <section class="section-five-price container">
         <div class="section-five-price__title">
-          <h2 id="link3">ЦЕНА</h2>
+          <h2 id="link3"><?= pkks_escape($text['prices']) ?></h2>
         </div>
         <div class="section-five-price__content">
-          <p class="section-five-price__lead">
-            Услуги наших специалистов оцениваются за каждый человеко-час дифференцированно
-            в зависимости от уровня их квалификации.
-          </p>
+          <p class="section-five-price__lead"><?= pkks_escape($text['priceLead']) ?></p>
 
           <?= pkks_render_prices($pricesData) ?>
         </div>
@@ -321,32 +291,13 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
 
       <section class="section-six-details container">
         <div class="section-six-details__title">
-          <h2 id="link4">РЕКВИЗИТЫ</h2>
+          <h2 id="link4"><?= pkks_escape($text['details']) ?></h2>
         </div>
         <div class="section-six-details__content">
-          <dl class="details-list">
-            <div class="details-list__group" data-requisites-card>
-              <dd data-requisites-field="company"><strong>Фирменное наименование:</strong>&nbsp;ООО «Правовая контора К.&nbsp;Сопрачева»</dd>
-              <dd data-requisites-field="address"><strong>Адрес:</strong>&nbsp;197374, г.&nbsp;Санкт-Петербург, ул.&nbsp;Савушкина, д.&nbsp;115,
-                к.&nbsp;1, пом.&nbsp;24Н, лит.&nbsp;А</dd>
-              <dt></dt>
-              <dd data-requisites-field="phone"><strong>Телефон:</strong>&nbsp;
-                <a class="details-list__link" href="tel:+78124302884">+7&nbsp;(812)&nbsp;430-28-84
-                </a>
-                (многоканальный)
-              </dd>
-              <dd data-requisites-field="email"><strong>E-mail:</strong>&nbsp;
-                <a class="details-list__link" href="mailto:soprachev@pkks.spb.ru">soprachev@pkks.spb.ru
-                </a>
-              </dd>
-              <dd data-requisites-field="registration"><strong>ОГРН</strong>&nbsp;1027800518888&nbsp;<strong>ИНН</strong>&nbsp;7801106330&nbsp;</dd>
-              <dd data-requisites-field="statistics"><strong>КПП</strong>&nbsp;781401001&nbsp;<strong>ОКПО</strong>&nbsp;35531946</dd>
-              <dd data-requisites-field="bank">р/с 40702810455000007540 в Северо-Западном банке ПАО «СБЕРБАНК», г.&nbsp;Санкт-Петербург,&nbsp;к/с
-                30101810500000000653, БИК 044030653</dd>
-              <dd data-requisites-field="director"><strong>Генеральный директор:</strong>&nbsp;Сопрачев Константин Александрович</dd>
-              <dd data-requisites-field="taxation"><strong>Система налогообложения:</strong>&nbsp;ООО «Правовая контора К.Сопрачева» является субъектом
-                малого предпринимательства и применяет упрощенную систему налогообложения. В силу этого, наши услуги не
-                облагаются налогом на добавленную стоимость.</dd>
+          <div class="details-list">
+            <div class="details-list__group" data-requisites-card data-copy="<?= pkks_escape(pkks_export($org)) ?>">
+              <?php require __DIR__ . '/includes/requisites.php'; ?>
+
               <!-- Действия используют только видимые реквизиты этой карточки. -->
               <div class="details-list__actions" data-requisites-actions hidden>
                 <button class="details-list__action details-list__action--primary" type="button" data-requisites-copy>
@@ -358,17 +309,21 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
               </div>
               <p class="details-list__status" data-requisites-status role="status" aria-live="polite"></p>
             </div>
-          </dl>
+          </div>
         </div>
       </section>
 
       <section class="section-seven-contacts">
         <div class="contacts-payment">
           <div class="contacts-payment__container container">
-            <h2 class="contacts-payment__title">ОПЛАТА УСЛУГ</h2>
+            <h2 class="contacts-payment__title"><?= pkks_escape($text['payment']) ?></h2>
 
+            <?php if ($payment['enabled'] && $payment['image'] !== ''): ?>
+              <figure class="payment-code"><img src="<?= pkks_escape($payment['image']) ?>" alt="Банковский код для оплаты через СБП">
+                <figcaption>Сканируйте в приложении банка. Перед оплатой проверьте получателя и сумму.</figcaption></figure>
+            <?php endif; ?>
             <a class="contacts-payment__button"
-              href="https://qr.nspk.ru/AS1A00225485N3RE9F09MT56LOUDLAUF?type=01&bank=100000000111&crc=B0D5"
+               href="<?= pkks_escape($payment['url']) ?>"
               target="_blank" rel="noopener noreferrer">
               <img src="img/battonprice.webp" title="Здесь можно оплатить" alt="Здесь можно оплатить" loading="lazy"
                 decoding="async" width="268" height="268">
@@ -379,35 +334,32 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
         <div class="contacts-panel">
           <div class="contacts-panel__container container">
             <div class="contact-title">
-              <h2 id="link5">КОНТАКТЫ</h2>
+              <h2 id="link5"><?= pkks_escape($text['contacts']) ?></h2>
             </div>
 
             <div class="contact-row">
               <div class="contact-column">
                 <div class="contacts-content">
-                  <a class="address" href="https://dev.polymap.ru/pkks" target="_blank" rel="noopener noreferrer" aria-label="Открыть схему проезда к офису Правовой конторы К. Сопрачева в PolyMap">АДРЕС</a>
+                  <a class="address" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer" aria-label="Открыть схему проезда">АДРЕС</a>
                   <ul class="contacts-list">
-                    <li>197374, г.&nbsp;Санкт-Петербург, ул.&nbsp;Савушкина, д.&nbsp;115, к.&nbsp;1, пом.&nbsp;24Н <a class="phone" href="https://dev.polymap.ru/pkks" target="_blank" rel="noopener noreferrer" aria-label="Открыть схему проезда к офису Правовой конторы К. Сопрачева в PolyMap">(схема проезда)</a></li>
+                    <li><?= pkks_escape($org['office']) ?> <a class="phone" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer" aria-label="Открыть схему проезда">(схема проезда)</a></li>
                     <li>
                       <span class="contacts-list__label">Телефон:</span>
-                      <a class="phone" href="tel:+78124302884">+7&nbsp;(812)&nbsp;430-28-84
-                      </a>
-                      (многоканальный)
+                      <?= pkks_phones($org, 'phone') ?>
                     </li>
-                    <li>
-                      <span class="contacts-list__label">E-mail:</span>
-                      <a class="phone" href="mailto:soprachev@pkks.spb.ru">soprachev@pkks.spb.ru
-                      </a>
+                    <li><span class="contacts-list__label">Электронная почта:</span>
+                      <a class="phone" href="mailto:<?= pkks_escape($org['email']) ?>"><?= pkks_escape($org['email']) ?></a>
                     </li>
+                    <?php if ($org['schedule'] !== ''): ?><li><?= pkks_escape($org['schedule']) ?></li><?php endif; ?>
                   </ul>
                 </div>
               </div>
               <div class="imgEntrance">
                 <a class="imgEntrance__link"
-                  href="https://dev.polymap.ru/pkks"
+                  href="<?= pkks_escape($org['plan']) ?>"
                   target="_blank" rel="noopener noreferrer"
-                  aria-label="Открыть схему проезда к офису Правовой конторы К. Сопрачева в PolyMap"><img src="img/offic.webp" title="Офис ООО “Правовая контора К. Сопрачева”"
-                    alt="Вход ООО “Правовая контора К. Сопрачева”" loading="lazy" decoding="async" width="1350"
+                    aria-label="Открыть схему проезда"><img src="img/offic.webp" title="Офис · <?= pkks_escape($org['company']) ?>"
+                    alt="Вход · <?= pkks_escape($org['company']) ?>" loading="lazy" decoding="async" width="1350"
                     height="1060"></a>
               </div>
             </div>
@@ -416,9 +368,11 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
       </section>
 
       <div class="map container">
-        <iframe class="map__frame" title="Расположение офиса на карте"
-          src="https://yandex.ru/map-widget/v1/?um=constructor%3A54fa3fe17907d2a196ee2274f9720cd2dffe68a883ce18ccc644e6d43e6744dd&amp;source=constructor"
-          width="100%" height="500" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="office-route">
+          <p><?= pkks_escape($org['office']) ?></p>
+          <a class="details-list__action details-list__action--primary" href="<?= pkks_escape(pkks_route($org)) ?>" target="_blank" rel="noopener noreferrer">Построить маршрут</a>
+        </div>
+
       </div>
       </div>
         </main>
@@ -426,30 +380,30 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
         <footer class="site-footer sectionEight-copyright" role="contentinfo">
           <div class="site-footer__container container">
             <div class="site-footer__brand">
-              <p class="site-footer__name">Правовая контора К. Сопрачева</p>
-              <p class="site-footer__description">Юридические услуги в Санкт-Петербурге</p>
+              <p class="site-footer__name"><?= pkks_escape($org['short']) ?></p>
+              <p class="site-footer__description"><?= pkks_escape($text['footer']) ?></p>
             </div>
 
             <nav class="site-footer__nav" aria-label="Навигация в подвале">
-              <p class="site-footer__heading">Навигация</p>
-              <a href="#link1">О нас</a>
-              <a href="#link2">Услуги</a>
-              <a href="#link3">Цена</a>
-              <a href="#link4">Реквизиты</a>
-              <a href="#link5">Контакты</a>
+              <p class="site-footer__heading"><?= pkks_escape($text['navigation']) ?></p>
+              <a href="#link1"><?= pkks_escape($text['footer0']) ?></a>
+              <a href="#link2"><?= pkks_escape($text['footer1']) ?></a>
+              <a href="#link3"><?= pkks_escape($text['footer2']) ?></a>
+              <a href="#link4"><?= pkks_escape($text['footer3']) ?></a>
+              <a href="#link5"><?= pkks_escape($text['footer4']) ?></a>
             </nav>
 
             <div class="site-footer__contacts">
-              <p class="site-footer__heading">Контакты</p>
-              <a href="tel:+78124302884">+7&nbsp;(812)&nbsp;430-28-84</a>
-              <a href="mailto:soprachev@pkks.spb.ru">soprachev@pkks.spb.ru</a>
-              <span>Санкт-Петербург, ул.&nbsp;Савушкина, д.&nbsp;115, к.&nbsp;1, пом.&nbsp;24Н</span>
+              <p class="site-footer__heading"><?= pkks_escape($text['footer4']) ?></p>
+              <a href="tel:<?= pkks_phone_uri($org['phone']) ?>"><?= pkks_escape($org['phone']) ?></a>
+              <a href="mailto:<?= pkks_escape($org['email']) ?>"><?= pkks_escape($org['email']) ?></a>
+              <span><?= pkks_escape($org['office']) ?></span>
             </div>
 
             <div class="site-footer__bottom">
-              <p>Copyright © 2024 ООО «Правовая контора К. Сопрачева»</p>
+            <p><?= pkks_escape($text['copyright']) ?> <?= pkks_escape($org['company']) ?></p>
               <a class="site-footer__developer" href="https://kavweb.ru/" target="_blank" rel="noopener noreferrer">
-                <span>Разработчик —</span>
+                <span><?= pkks_escape($text['developer']) ?></span>
                 <img class="abk" src="img/kavLogoL.webp" title="Разработчик - KAVWEB" alt="KAVWEB" width="40" height="24">
               </a>
             </div>

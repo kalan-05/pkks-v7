@@ -6,6 +6,8 @@ require_once __DIR__ . '/includes/csrf.php';
 require_once __DIR__ . '/includes/rate-limit.php';
 require_once __DIR__ . '/includes/admin-layout.php';
 
+// Начинаем сессию до HTML, в том числе при отключённом буфере PHP.
+pkks_admin_start_session();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $manualDelivery = pkks_admin_has_config() && pkks_admin_auth_is_manual_delivery();
 $sent = false;

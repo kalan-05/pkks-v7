@@ -2,7 +2,7 @@
 .section-six-details__content,
 .details-list,
 .details-list__group,
-.details-list__group dd {
+.details-list__group > p:not(.details-list__status) {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
@@ -52,7 +52,7 @@
   margin-bottom: 6px;
 }
 
-.details-list__group dd {
+.details-list__group > p:not(.details-list__status) {
   color: var(--text_color_fon_light);
   margin: 10px 0;
   line-height: 1.45;
@@ -181,3 +181,5 @@
     padding: 14px 12px;
   }
 }
+
+.details-list p { overflow-wrap: anywhere; }

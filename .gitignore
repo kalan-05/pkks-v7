@@ -118,3 +118,8 @@ reports/tmp/
 
 # Local legacy deploy workflow is not active in this public repo yet
 .github/workflows/publish.yml
+/data/organization.json
+/data/texts.json
+/data/payment.json
+/data/*.lock
+/data/site-defaults.json

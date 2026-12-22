@@ -3,3 +3,10 @@ DirectoryIndex index.php index.html
 <FilesMatch "(^\.env(\..*)?$|^debug\.log$|.*\.(log|sql|bak|backup|pem|key|p12|pfx|cert|secret)$)">
     Require all denied
 </FilesMatch>
+
+# Единая публичная страница. При публикации добавить блок к правилам хостинга.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{THE_REQUEST} \s/+index\.(html|php)[?\s] [NC]
+    RewriteRule ^index\.(html|php)$ / [R=301,L]
+</IfModule>

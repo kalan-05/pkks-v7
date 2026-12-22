@@ -3,46 +3,45 @@ declare(strict_types=1);
 
 function pkks_render_prices(array $pricesData): string
 {
-    $prices = isset($pricesData['prices']) && is_array($pricesData['prices'])
-        ? pkks_visible_sorted($pricesData['prices'])
-        : [];
-    $notes = isset($pricesData['notes']) && is_array($pricesData['notes'])
-        ? $pricesData['notes']
-        : [];
-
-    if ($prices === [] && $notes === []) {
-        return '';
-    }
-
+    $rows = pkks_visible_sorted($pricesData['prices'] ?? []);
+    $groups = array_merge([['id'=>'', 'title'=>$pricesData['header'] ?? 'Стоимость человеко-часа']], pkks_visible_sorted($pricesData['categories'] ?? []));
     ob_start();
-    ?>
-          <div class="pricing-card">
-            <h3 class="pricing-card__title">Стоимость человеко-часа</h3>
-
+    foreach ($groups as $group) :
+        $prices = array_filter($rows, fn($p) => ($p['category'] ?? '') === $group['id']);
+        if (!$prices) { continue; }
+        ?>
+        <div class="pricing-card">
+            <h3 class="pricing-card__title"><?= pkks_escape($group['title']) ?></h3>
             <dl class="pricing-table">
-<?php foreach ($prices as $priceItem) : ?>
-              <div class="pricing-table__row">
-                <dt><?= pkks_escape(pkks_string_value($priceItem['title'] ?? '')) ?></dt>
-                <dd><?= pkks_format_price_value(pkks_string_value($priceItem['price'] ?? '')) ?> <?= pkks_escape(pkks_string_value($priceItem['unit'] ?? '')) ?></dd>
-              </div>
-<?php endforeach; ?>
+            <?php foreach ($prices as $price) : ?>
+                <div class="pricing-table__row">
+                    <dt><?= pkks_escape($price['title']) ?>
+                    <?php if (!empty($price['description'])) : ?><small><?= nl2br(pkks_escape($price['description'])) ?></small><?php endif; ?>
+                    </dt>
+                    <dd><?= pkks_escape(pkks_price_label($price)) ?></dd>
+                </div>
+            <?php endforeach; ?>
             </dl>
-          </div>
-
-          <div class="price-notes">
-            <h3 class="price-notes__title">Примечания</h3>
-
+        </div>
+    <?php endforeach;
+    if (!empty($pricesData['notes'])) : ?>
+        <div class="price-notes">
+            <h3 class="price-notes__title"><?= pkks_escape($pricesData['noteHeader'] ?? 'Примечания') ?></h3>
             <div class="price-notes__list">
-<?php foreach ($notes as $note) : ?>
-              <p><?= pkks_escape(pkks_string_value($note)) ?></p>
-<?php endforeach; ?>
+            <?php foreach ($pricesData['notes'] as $note) : ?>
+                <p><?= nl2br(pkks_escape($note)) ?></p>
+            <?php endforeach; ?>
             </div>
-          </div>
-<?php
-    return (string) ob_get_clean();
+        </div>
+    <?php endif;
+    return (string)ob_get_clean();
 }
 
-function pkks_format_price_value(string $price): string
+function pkks_price_label(array $row): string
 {
-    return str_replace(' ', '&nbsp;', pkks_escape($price));
+    $mode = $row['mode'] ?? 'text';
+    if ($mode === 'agreement') {
+        return 'По договорённости';
+    }
+    return trim(($mode === 'from' ? 'от ' : '') . $row['price'] . ' ' . $row['unit']);
 }

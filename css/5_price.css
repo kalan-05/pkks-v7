@@ -83,7 +83,7 @@
   font-size: var(--font-p);
   font-weight: var(--font-weight_text-P);
   line-height: 1.45;
-  white-space: nowrap;
+  white-space: normal;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -162,3 +162,9 @@
     font-weight: var(--font-weight_rank-H4);
   }
 }
+
+.pricing-card, .pricing-table, .pricing-table__row, .price-notes { min-width: 0; }
+.pricing-table :is(dt, dd), .price-notes p, .pricing-card__title { min-width: 0; overflow-wrap: anywhere; }
+.pricing-table__row { grid-template-columns: minmax(0, 1fr) fit-content(48%); }
+.pricing-table dt small { display: block; font-size: .85em; margin-top: .45em; }
+@media (max-width: 768px) { .pricing-table__row { grid-template-columns: minmax(0, 1fr); } }

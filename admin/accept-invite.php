@@ -5,6 +5,8 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/csrf.php';
 require_once __DIR__ . '/includes/admin-layout.php';
 
+// Начинаем сессию до HTML, в том числе при отключённом буфере PHP.
+pkks_admin_start_session();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET'; $token = is_string($_REQUEST['token'] ?? null) ? $_REQUEST['token'] : ''; $error = null; $done = false;
 if ($method === 'POST') {
     pkks_admin_start_session(); pkks_admin_require_csrf(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : null);

@@ -28,7 +28,7 @@ function pkks_render_team(array $teamData): string
             continue;
         }
 
-        if ($index === 2) {
+        if ($index >= 2) {
             $html .= pkks_render_team_lebedev($employee);
         }
     }
@@ -75,13 +75,13 @@ function pkks_render_position_spans(string $position): string
 
 function pkks_render_team_qualification(array $education): string
 {
-    $qualification = pkks_string_value($education[0] ?? '');
+    $qualification = implode("\n", $education);
 
     if ($qualification === '') {
         return '';
     }
 
-    return "\n            <div class=\"team-qualification\" aria-label=\"" . pkks_escape('Квалификация: ' . $qualification) . "\">\n              <span class=\"team-qualification__label\">КВАЛИФИКАЦИЯ</span>\n              <span class=\"team-qualification__value\">" . pkks_escape($qualification) . "</span>\n            </div>";
+    return "\n            <div class=\"team-qualification\" aria-label=\"" . pkks_escape('Квалификация: ' . $qualification) . "\">\n              <span class=\"team-qualification__label\">КВАЛИФИКАЦИЯ</span>\n              <span class=\"team-qualification__value\">" . nl2br(pkks_escape($qualification)) . "</span>\n            </div>";
 }
 
 function pkks_render_team_soprachev(array $employee): string
@@ -89,16 +89,24 @@ function pkks_render_team_soprachev(array $employee): string
     [$surname, $restName] = pkks_employee_name_parts(pkks_employee_field($employee, 'fullName'));
     $education = isset($employee['education']) && is_array($employee['education']) ? $employee['education'] : [];
 
+    foreach (['qualification', 'description'] as $key) {
+        if (!empty($employee[$key])) {
+            $education[] = $employee[$key];
+        }
+    }
+
     ob_start();
     ?>
         <div class="section-second__container">
           <div class="section-second__img-konstantin">
             <div class="section-second__konstantin_photo">
+              <?php if (!empty($employee['photo'])): ?>
               <img src="<?= pkks_escape(pkks_employee_field($employee, 'photo')) ?>" title="<?= pkks_escape(pkks_employee_field($employee, 'photoTitle')) ?>"
                 alt="<?= pkks_escape(pkks_employee_field($employee, 'photoAlt')) ?>" loading="lazy" decoding="async" width="380" height="520">
+              <?php endif; ?>
             </div>
             <div class="section-second__konstantin_rank">
-              <h4><?= pkks_render_position_spans(pkks_employee_field($employee, 'position')) ?></h4>
+              <p class="team-position"><?= pkks_render_position_spans(pkks_employee_field($employee, 'position')) ?></p>
             </div>
           </div>
           <div class="section-second__konstantin_education">
@@ -111,7 +119,7 @@ function pkks_render_team_soprachev(array $employee): string
             <div class="section-second__konstantin_card">
 <?php foreach ($education as $itemIndex => $item) : ?>
               <p class="konstantin_card_<?= $itemIndex + 1 ?>">
-                <?= pkks_escape(pkks_string_value($item)) ?>
+                <?= nl2br(pkks_escape(pkks_string_value($item))) ?>
               </p>
 <?php endforeach; ?>
             </div>
@@ -127,6 +135,12 @@ function pkks_render_team_rybakov(array $employee): string
     [$surname, $restName] = pkks_employee_name_parts(pkks_employee_field($employee, 'fullName'));
     $education = isset($employee['education']) && is_array($employee['education']) ? $employee['education'] : [];
 
+    foreach (['qualification', 'description'] as $key) {
+        if (!empty($employee[$key])) {
+            $education[] = $employee[$key];
+        }
+    }
+
     ob_start();
     ?>
         <div class="section-second__kirill">
@@ -141,11 +155,13 @@ function pkks_render_team_rybakov(array $employee): string
           </div>
           <div class="section-second__container_kirill-right">
             <div class="section-second__kirill-photo">
+              <?php if (!empty($employee['photo'])): ?>
               <img src="<?= pkks_escape(pkks_employee_field($employee, 'photo')) ?>" title="<?= pkks_escape(pkks_employee_field($employee, 'photoTitle')) ?>"
                 alt="<?= pkks_escape(pkks_employee_field($employee, 'photoAlt')) ?>" loading="lazy" decoding="async" width="380" height="520">
+              <?php endif; ?>
             </div>
             <div class="section-second__kirill-rank">
-              <h4><?= pkks_render_position_spans(pkks_employee_field($employee, 'position')) ?></h4>
+              <p class="team-position"><?= pkks_render_position_spans(pkks_employee_field($employee, 'position')) ?></p>
             </div>
           </div>
         </div>
@@ -159,16 +175,24 @@ function pkks_render_team_lebedev(array $employee): string
     [$surname, $restName] = pkks_employee_name_parts(pkks_employee_field($employee, 'fullName'));
     $education = isset($employee['education']) && is_array($employee['education']) ? $employee['education'] : [];
 
+    foreach (['qualification', 'description'] as $key) {
+        if (!empty($employee[$key])) {
+            $education[] = $employee[$key];
+        }
+    }
+
     ob_start();
     ?>
         <div class="section-second__container section-second__container--lebedev">
           <div class="section-second__img-lebedev">
             <div class="section-second__lebedev_photo">
+              <?php if (!empty($employee['photo'])): ?>
               <img src="<?= pkks_escape(pkks_employee_field($employee, 'photo')) ?>" title="<?= pkks_escape(pkks_employee_field($employee, 'photoTitle')) ?>"
                 alt="<?= pkks_escape(pkks_employee_field($employee, 'photoAlt')) ?>" loading="lazy" decoding="async" width="380" height="520">
+              <?php endif; ?>
             </div>
             <div class="section-second__lebedev_rank">
-              <h4><?= pkks_escape(pkks_employee_field($employee, 'position')) ?></h4>
+              <p class="team-position"><?= pkks_escape(pkks_employee_field($employee, 'position')) ?></p>
             </div>
           </div>
           <div class="section-second__lebedev_education">

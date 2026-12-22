@@ -43,7 +43,7 @@ body.is-menu-open {
   text-decoration: none;
 }
 
-#header .logo h2 {
+#header .logo .logo-title {
   margin: 0;
   color: #ffffff;
   font-size: 28px;
@@ -116,7 +116,7 @@ body.is-menu-open {
     gap: 24px;
   }
 
-  #header .logo h2 {
+  #header .logo .logo-title {
     font-size: 24px;
   }
 
@@ -166,7 +166,7 @@ body.is-menu-open {
     justify-self: start;
   }
 
-  #header .logo h2 {
+  #header .logo .logo-title {
     font-size: 28px;
   }
 
@@ -292,7 +292,7 @@ body.is-menu-open {
 }
 
 @media (max-width: 390px) {
-  #header .logo h2 {
+  #header .logo .logo-title {
     font-size: 24px;
   }
 
@@ -309,7 +309,7 @@ body.is-menu-open {
 }
 
 @media (max-width: 340px) {
-  #header .logo h2 {
+  #header .logo .logo-title {
     font-size: 21px;
   }
 

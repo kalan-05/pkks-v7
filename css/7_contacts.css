@@ -350,3 +350,11 @@
     font-weight: var(--font-weight_adapt_text-P);
   }
 }
+
+.office-route, .payment-code { display: grid; justify-items: center; text-align: center; gap: 20px; overflow-wrap: anywhere; }
+.office-route { padding: clamp(20px, 4vw, 48px); background: var(--background_card); color: var(--text_color_fon_light); border-radius: 20px; }
+.office-route a { max-width: 100%; text-decoration: none; white-space: normal; }
+.payment-code { margin: 24px auto; max-width: 340px; }
+.payment-code img { width: min(100%, 300px); height: auto; image-rendering: pixelated; }
+.contacts-payment__container { flex-wrap: wrap; }
+.contacts-list, .site-footer, .contacts-content { overflow-wrap: anywhere; }

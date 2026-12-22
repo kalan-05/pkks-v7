@@ -259,9 +259,9 @@
   margin-top: clamp(14px, 1.2vw, 18px);
 }
 
-.section-second__konstantin_rank h4,
-.section-second__kirill-rank h4,
-.section-second__lebedev_rank h4 {
+.section-second__konstantin_rank .team-position,
+.section-second__kirill-rank .team-position,
+.section-second__lebedev_rank .team-position {
   margin: 0;
 }
 
@@ -356,15 +356,15 @@
 
   .section-second__konstantin_rank,
   .section-second__lebedev_rank,
-  .section-second__kirill-rank h4 {
+  .section-second__kirill-rank .team-position {
     font-size: var(--font_adapt_rank-H4);
     font-weight: var(--font-weight_rank-H4);
     text-align: center;
     letter-spacing: 1px;
   }
 
-  .section-second__konstantin_rank h4,
-  .section-second__lebedev_rank h4 {
+  .section-second__konstantin_rank .team-position,
+  .section-second__lebedev_rank .team-position {
     margin: 0;
   }
 
@@ -423,9 +423,9 @@
 
 @media (max-width: 913px) {
 
-  .section-second__konstantin_rank h4,
-  .section-second__kirill-rank h4,
-  .section-second__lebedev_rank h4 {
+  .section-second__konstantin_rank .team-position,
+  .section-second__kirill-rank .team-position,
+  .section-second__lebedev_rank .team-position {
     margin: 0;
   }
 
@@ -442,9 +442,9 @@
 
 @media (max-width: 769px) {
 
-  .section-second__konstantin_rank h4,
-  .section-second__kirill-rank h4,
-  .section-second__lebedev_rank h4 {
+  .section-second__konstantin_rank .team-position,
+  .section-second__kirill-rank .team-position,
+  .section-second__lebedev_rank .team-position {
     margin: 0;
   }
 
@@ -504,14 +504,14 @@
     font-weight: var(--font-weight_adapt_text-P);
   }
 
-  .section-second__konstantin_rank h4,
+  .section-second__konstantin_rank .team-position,
   .section-second__lebedev_rank,
-  .section-second__kirill-rank h4 {
+  .section-second__kirill-rank .team-position {
     font-size: var(--font_adapt_rank-H4);
     font-weight: var(--font-weight_rank-H4);
   }
 
-  .section-second__kirill-rank h4 {
+  .section-second__kirill-rank .team-position {
     margin: 0;
   }
 }
@@ -530,3 +530,10 @@
     border-radius: 0;
   }
 }
+
+.team-position { margin: 0; }
+.section-second-about :is(h3, .team-position, .team-qualification__value, p) { overflow-wrap: anywhere; }
+.section-second-about img { image-orientation: from-image; object-fit: contain; height: auto; max-width: 100%; }
+.section-second-about [class$="_photo"]:not(:has(img)),
+.section-second-about .section-second__kirill-photo:not(:has(img)) { display: none; }
+.section-second__konstantin_card { flex-wrap: wrap; }

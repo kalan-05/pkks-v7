@@ -9,64 +9,8 @@
   const SCROLL_DISMISS_GRACE_PERIOD = 750;
   const feedbackStates = new WeakMap();
 
-  const normalizeText = (value) => value.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
-
-  const getFieldText = (card, fieldName) => {
-    const field = card.querySelector(`[data-requisites-field="${fieldName}"]`);
-
-    if (!field) {
-      throw new Error(`Не найдено поле реквизитов: ${fieldName}`);
-    }
-
-    return normalizeText(field.innerText);
-  };
-
-  const getValueAfterLabel = (fieldText) => {
-    const separatorIndex = fieldText.indexOf(':');
-    return separatorIndex === -1 ? '' : fieldText.slice(separatorIndex + 1).trim();
-  };
-
-  const getPairValues = (fieldText, firstLabel, secondLabel) => {
-    const expression = new RegExp(`^${firstLabel}\\s+(.+?)\\s+${secondLabel}\\s+(.+)$`);
-    const match = fieldText.match(expression);
-
-    if (!match) {
-      throw new Error(`Не удалось разобрать поля ${firstLabel} и ${secondLabel}`);
-    }
-
-    return [match[1], match[2]];
-  };
-
-  const createRequisitesText = (card) => {
-    const company = getValueAfterLabel(getFieldText(card, 'company'));
-    const address = getValueAfterLabel(getFieldText(card, 'address'));
-    const phone = getValueAfterLabel(getFieldText(card, 'phone'));
-    const email = getValueAfterLabel(getFieldText(card, 'email'));
-    const [ogrn, inn] = getPairValues(getFieldText(card, 'registration'), 'ОГРН', 'ИНН');
-    const [kpp, okpo] = getPairValues(getFieldText(card, 'statistics'), 'КПП', 'ОКПО');
-    const bankMatch = getFieldText(card, 'bank').match(/^р\/с\s+(.+?)\s+в\s+(.+?),\s*к\/с\s+(.+?),\s*БИК\s+(.+)$/i);
-
-    if (!company || !address || !phone || !email || !bankMatch) {
-      throw new Error('Не удалось собрать текст реквизитов из карточки');
-    }
-
-    return [
-      company,
-      `Адрес: ${address}`,
-      `Телефон: ${phone}`,
-      `E-mail: ${email}`,
-      `ОГРН: ${ogrn}`,
-      `ИНН: ${inn}`,
-      `КПП: ${kpp}`,
-      `ОКПО: ${okpo}`,
-      `Расчётный счёт: ${bankMatch[1]}`,
-      `Банк: ${bankMatch[2]}`,
-      `Корреспондентский счёт: ${bankMatch[3]}`,
-      `БИК: ${bankMatch[4]}`,
-      `Генеральный директор: ${getValueAfterLabel(getFieldText(card, 'director'))}`,
-      `Система налогообложения: ${getValueAfterLabel(getFieldText(card, 'taxation'))}`
-    ].join('\n');
-  };
+  // Документ и карточка строятся из одних и тех же полей организации.
+  const createRequisitesText = (card) => card.dataset.copy;
 
   const getFeedbackState = (card) => {
     if (!feedbackStates.has(card)) {
