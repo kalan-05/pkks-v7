@@ -16,7 +16,8 @@ $pricesData = pkks_load_json(__DIR__ . '/data/prices.json');
 require_once __DIR__ . '/includes/content.php';
 $org = pkks_organization();
 $text = pkks_content('texts');
-$payment = pkks_content('payment');
+$payment = pkks_public_qr();
+$qrUnavailable = 'Сейчас QR-код недоступен. Попробуйте позже или воспользуйтесь реквизитами конторы.';
 $pricesData = pkks_prices_public($pricesData, $org, $text);
 ?>
 <!DOCTYPE html>
@@ -65,7 +66,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
   <link rel="stylesheet" href="css/4_services.css?v=122r1">
   <link rel="stylesheet" href="css/5_price.css?v=122r1">
   <link rel="stylesheet" href="css/6_details.css?v=122r1">
-  <link rel="stylesheet" href="css/7_contacts.css?v=124r1">
+  <link rel="stylesheet" href="css/7_contacts.css?v=127r1">
 
   <!-- Fonts Preload -->
   <link rel="preload" href="./font/manrope-cyrillic-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -90,8 +91,8 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
   <script defer src="js/header.js?v=036a"></script>
   <script defer src="js/requisites-actions.js?v=122r1"></script>
   <script defer src="js/contact-map.js?v=124r1"></script>
-  <?php if ($payment['enabled'] && $payment['image'] !== ''): ?>
-  <script defer src="js/payment.js?v=124r1"></script>
+  <?php if ($payment): ?>
+  <script defer src="js/payment.js?v=127r1"></script>
   <?php endif; ?>
 </head>
 
@@ -318,16 +319,15 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
       </section>
 
       <section class="section-seven-contacts">
-        <div class="contacts-payment">
+        <div class="contacts-payment" id="payment">
           <div class="contacts-payment__container container">
             <h2 class="contacts-payment__title"><?= pkks_escape($text['payment']) ?></h2>
 
-            <a class="contacts-payment__button"
-               href="<?= pkks_escape($payment['url']) ?>"
-              target="_blank" rel="noopener noreferrer">
+            <button class="contacts-payment__button" type="button" disabled aria-label="Оплата через СБП">
               <img src="img/battonprice.webp" title="Здесь можно оплатить" alt="Здесь можно оплатить" loading="lazy"
                 decoding="async" width="268" height="268">
-            </a>
+            </button>
+            <p class="contacts-payment__notice"><?= $qrUnavailable ?></p>
           </div>
         </div>
 
@@ -411,7 +411,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
       </div>
     </div>
   </div>
-  <?php if ($payment['enabled'] && $payment['image'] !== ''): ?>
+  <?php if ($payment): ?>
   <!-- За пределами трансформируемого контейнера прокрутки. -->
   <dialog class="sbp" id="sbp" aria-labelledby="sbp-title" aria-describedby="sbp-help sbp-check">
     <button class="sbp__close" type="button" aria-label="Закрыть окно оплаты" autofocus>
@@ -420,10 +420,18 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
       </svg>
     </button>
     <h2 id="sbp-title">Оплата через СБП</h2>
-    <p id="sbp-help">Откройте приложение банка на телефоне и отсканируйте QR-код.</p>
-    <img class="sbp__code" src="/<?= pkks_escape($payment['image']) ?>" alt="QR-код для оплаты через СБП">
-    <p id="sbp-check">Проверьте получателя перед подтверждением оплаты.</p>
-    <a class="sbp__direct" href="<?= pkks_escape($payment['url']) ?>" rel="noreferrer">Перейти к оплате на этом устройстве</a>
+    <p class="sbp__status" role="status" data-unavailable="<?= $qrUnavailable ?>">Загружаем QR-код…</p>
+    <div class="sbp__body" hidden>
+      <p class="sbp__scan">Отсканируйте QR-код в приложении своего банка.</p>
+      <img class="sbp__code" data-src="/<?= pkks_escape($payment['image']) ?>"
+           data-sha256="<?= $payment['sha256'] ?>" alt="QR-код для оплаты через СБП">
+      <div class="sbp__mobile">
+        <button type="button" class="sbp__save">Сохранить QR-код</button>
+        <p id="sbp-help">В приложении банка выберите оплату по QR-коду и загрузите сохранённое изображение из галереи.</p>
+        <p class="sbp__hint" role="status">Можно также сделать снимок экрана.</p>
+      </div>
+      <p id="sbp-check">Перед оплатой проверьте получателя.</p>
+    </div>
   </dialog>
   <?php endif; ?>
 </body>

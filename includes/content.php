@@ -39,7 +39,7 @@ function pkks_payment_binding(string $url, string $png): string
     return hash('sha256', $url . "\0" . $png);
 }
 
-function pkks_payment_matches(array $payment): bool
+function pkks_payment_matches(array $payment, ?string &$png = null): bool
 {
     $image = $payment['image'] ?? '';
     if ($image === '') {
@@ -51,6 +51,30 @@ function pkks_payment_matches(array $payment): bool
     $png = @file_get_contents(dirname(__DIR__) . '/' . $image, false, null, 0, 1048577);
     return is_string($png) && strlen($png) <= 1048576 && is_string($payment['url'] ?? null)
         && ($payment['imageBinding'] ?? '') === pkks_payment_binding($payment['url'], $png);
+}
+
+// Публичная страница получает только путь и отпечаток проверенного PNG.
+// Отсутствие настроек не должно включать оплату из исходных данных.
+function pkks_public_qr(): ?array
+{
+    $path = pkks_content_path('payment');
+    if (!is_readable($path)) { return null; }
+    try {
+        $data = @pkks_load_json($path);
+    } catch (RuntimeException $e) {
+        return null;
+    }
+    $url = $data['url'] ?? null;
+    if (($data['enabled'] ?? null) !== true || !is_string($url)
+        || !str_starts_with($url, 'https://qr.nspk.ru/') || !filter_var($url, FILTER_VALIDATE_URL)
+        || !pkks_payment_matches($data, $png) || !is_string($png)) {
+        return null;
+    }
+    $info = @getimagesizefromstring($png);
+    if (!$info || $info[2] !== IMAGETYPE_PNG || $info[0] !== $info[1] || !$info[0]) {
+        return null;
+    }
+    return ['image'=>$data['image'], 'sha256'=>hash('sha256', $png)];
 }
 
 function pkks_json_public(array $data): string
