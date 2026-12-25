@@ -129,6 +129,14 @@ function pkks_phones(array $org, string $class): string
     return implode(', ', $links) . ' ' . pkks_escape($org['phoneNote']);
 }
 
+// Схема привязана к корпусу. Редактор по-прежнему принимает любой корректный адрес.
+function pkks_map_matches_office(string $office): bool
+{
+    $address = preg_replace('/[\s,.\x{00a0}]+/u', '', $office);
+    return preg_match('/^(?:197374)?(?:г(?:ород)?)?Санкт[-–—]?Петербург(?:ул(?:ица)?)?Савушкина'
+        . '(?:д(?:ом)?)?115к(?:орп(?:ус)?)?1(?:пом(?:ещение)?24[НH])?(?:лит(?:ера?)?А)?$/iuD', $address) === 1;
+}
+
 function pkks_route(array $org): string
 {
     return $org['route'] ?: 'https://yandex.ru/maps/?rtext=~' . rawurlencode($org['office']);

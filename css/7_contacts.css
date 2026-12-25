@@ -181,7 +181,8 @@
 .map {
   margin-top: 0;
   background-color: var(--fon_light);
-  padding: var(--pkks-map-start) var(--container-padding-desktop) 0;
+  padding: var(--pkks-map-start) var(--container-padding-desktop);
+  scroll-margin-top: 96px;
 }
 
 .map.container {
@@ -189,14 +190,80 @@
   width: 100%;
 }
 
-.map__frame {
-  display: block;
+.map__art {
+  position: relative;
   width: min(100%, var(--container-max));
-  max-width: var(--container-max);
-  height: clamp(460px, 46vw, 620px);
   margin: 0 auto;
-  border: 0;
   border-radius: var(--border-radius);
+  overflow: hidden;
+  border: 1px solid #cdd3dc;
+}
+
+.map__frame {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.map__frame:focus-visible {
+  outline: 3px solid #250080;
+  outline-offset: -5px;
+}
+
+.map__credit:focus-visible {
+  outline: 3px solid #250080;
+  outline-offset: 3px;
+}
+
+/* Один набор контуров. Меняем поле обзора и подписи без растяжения улиц. */
+.pkks-plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 1200 / 540;
+  font-family: var(--font-primary);
+}
+
+.pkks-plan .plan-credit { display: none; }
+
+.map__credit {
+  display: block;
+  max-width: var(--container-max);
+  margin: 4px auto 0;
+  text-align: right;
+  font-size: 13px;
+  line-height: 24px;
+  color: #414c63;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.map__actions {
+  margin-top: 12px;
+  justify-content: center;
+  text-align: center;
+}
+
+.map__actions .details-list__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: min(100%, 236px);
+}
+
+@media (max-width: 1039px) {
+  .pkks-plan { width: 150%; margin-left: -25%; }
+  .plan-edge { display: none; }
+  .plan-west { transform: translate(213px, 16px); }
+  .plan-east { transform: translate(731px, 361px); }
+}
+
+@media (max-width: 719px) {
+  .pkks-plan { width: 266.6667%; margin-left: -83.3333%; }
+  .plan-compact { display: inline; }
+  .plan-wide { display: none; }
+  .map__actions { margin-top: 10px; }
 }
 
 .sectionEight-copyright,
@@ -289,6 +356,8 @@
 
 .abk {
   display: block;
+  width: 54px;
+  height: auto;
   margin: 0;
 }
 
@@ -363,8 +432,6 @@
   }
 }
 
-.office-route { margin-top: 20px; }
-.office-route .details-list__action { background: var(--fon_light); color: var(--fon_dark); max-width: 100%; text-decoration: none; white-space: normal; }
 .contacts-list, .site-footer, .contacts-content { overflow-wrap: anywhere; }
 
 /* Диалог вынесен за пределы прокручиваемой сцены. */

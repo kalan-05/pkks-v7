@@ -108,6 +108,7 @@
     field(tax,draft,'extra',words.extra,'area');
     const contacts = block('Контакты и проезд','phone otherPhone phoneNote email office plan route');
     hint(contacts,'Если маршрут не указан, кнопка откроет Яндекс Карты с адресом офиса.');
+    hint(contacts,'При переезде попросите технического администратора обновить схему проезда. Если адрес не совпадает со схемой, на сайте останутся только кнопки маршрута и схемы входа.');
     block('Время работы','days opens closes schedule');
   }
   function texts() {

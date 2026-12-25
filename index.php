@@ -66,7 +66,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
   <link rel="stylesheet" href="css/4_services.css?v=122r1">
   <link rel="stylesheet" href="css/5_price.css?v=122r1">
   <link rel="stylesheet" href="css/6_details.css?v=122r1">
-  <link rel="stylesheet" href="css/7_contacts.css?v=127r1">
+  <link rel="stylesheet" href="css/7_contacts.css?v=128r1">
 
   <!-- Fonts Preload -->
   <link rel="preload" href="./font/manrope-cyrillic-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -90,7 +90,6 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
   <script defer src="js/gsap-scroll-smoother.js?v=036e"></script>
   <script defer src="js/header.js?v=036a"></script>
   <script defer src="js/requisites-actions.js?v=122r1"></script>
-  <script defer src="js/contact-map.js?v=124r1"></script>
   <?php if ($payment): ?>
   <script defer src="js/payment.js?v=127r1"></script>
   <?php endif; ?>
@@ -340,7 +339,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
             <div class="contact-row">
               <div class="contact-column">
                 <div class="contacts-content">
-                  <a class="address" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer" aria-label="Открыть схему проезда">АДРЕС</a>
+                  <a class="address" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer" aria-label="Адрес — открыть схему проезда">АДРЕС</a>
                   <ul class="contacts-list">
                     <li><?= pkks_escape($org['office']) ?> <a class="phone" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer" aria-label="Открыть схему проезда">(схема проезда)</a></li>
                     <li>
@@ -352,14 +351,13 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
                     </li>
                     <?php if ($org['schedule'] !== ''): ?><li><?= pkks_escape($org['schedule']) ?></li><?php endif; ?>
                   </ul>
-                  <div class="office-route"><a class="details-list__action details-list__action--primary" href="<?= pkks_escape(pkks_route($org)) ?>" target="_blank" rel="noopener noreferrer">Построить маршрут</a></div>
                 </div>
               </div>
               <div class="imgEntrance">
                 <a class="imgEntrance__link"
                   href="<?= pkks_escape($org['plan']) ?>"
                   target="_blank" rel="noopener noreferrer"
-                    aria-label="Открыть схему проезда"><img src="img/offic.webp" title="Офис · <?= pkks_escape($org['company']) ?>"
+                    aria-label="Фотография входа — открыть схему проезда"><img src="img/offic.webp" title="Офис · <?= pkks_escape($org['company']) ?>"
                     alt="Вход · <?= pkks_escape($org['company']) ?>" loading="lazy" decoding="async" width="1350"
                     height="1060"></a>
               </div>
@@ -368,15 +366,24 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
         </div>
       </section>
 
-      <div class="map container">
-        <iframe class="map__frame" title="Расположение офиса на карте"
-          src="https://yandex.ru/map-widget/v1/?um=constructor%3A54fa3fe17907d2a196ee2274f9720cd2dffe68a883ce18ccc644e6d43e6744dd&amp;source=constructor"
-          width="100%" height="500" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="map container" id="map">
+        <?php if (pkks_map_matches_office($org['office']) && is_readable(__DIR__ . '/img/pkks-map.svg')): ?>
+        <div class="map__art">
+          <?php readfile(__DIR__ . '/img/pkks-map.svg'); ?>
+          <a class="map__frame" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer"
+             aria-label="Открыть схему проезда в PolyMap" aria-describedby="plan-description"></a>
+        </div>
+        <a class="map__credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© Участники OpenStreetMap</a>
+        <?php endif; ?>
+        <div class="map__actions details-list__actions">
+          <a class="details-list__action details-list__action--primary" href="<?= pkks_escape(pkks_route($org)) ?>" target="_blank" rel="noopener noreferrer">Построить маршрут</a>
+          <a class="details-list__action" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer">Схема входа · PolyMap</a>
+        </div>
       </div>
       </div>
         </main>
 
-        <footer class="site-footer sectionEight-copyright" role="contentinfo">
+        <footer id="footer" class="site-footer sectionEight-copyright" role="contentinfo">
           <div class="site-footer__container container">
             <div class="site-footer__brand">
               <p class="site-footer__name"><?= pkks_escape($org['short']) ?></p>
@@ -403,7 +410,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
             <p><?= pkks_escape($text['copyright']) ?> <?= pkks_escape($org['company']) ?></p>
               <a class="site-footer__developer" href="https://kavweb.ru/" target="_blank" rel="noopener noreferrer">
                 <span><?= pkks_escape($text['developer']) ?></span>
-                <img class="abk" src="img/kavLogoL.webp" title="Разработчик - KAVWEB" alt="KAVWEB" width="40" height="24">
+                <img class="abk" src="img/kavweb-on-dark.svg" title="Разработчик - KAVWEB" alt="KAVWEB" width="81" height="49">
               </a>
             </div>
           </div>
