@@ -13,25 +13,31 @@ function check_map(bool $condition, string $reason): void
 
 // Только синтетические значения в памяти. Записи в каталог данных нет.
 $org = pkks_defaults()['organization'];
-$office = '197374, г. Санкт-Петербург, ул. Савушкина, д. 115, к. 1, пом. 24Н';
-check_map(pkks_map_matches_office($office), 'Не распознано здание.');
-check_map(pkks_map_matches_office('Санкт-Петербург, улица Савушкина, дом 115, корпус 1, помещение 24Н, литера А'), 'Ошибка при уточнении адреса.');
-foreach (['115'=>'117', 'к. 1'=>'к. 2', '24Н'=>'23Н', 'Савушкина'=>'Школьная', 'Петербург'=>'Петергоф'] as $from=>$to) {
-    check_map(!pkks_map_matches_office(str_replace((string)$from, $to, $office)), 'После переезда осталась старая карта.');
-}
-$org['office'] = $office;
-$org['route'] = '';
-check_map(pkks_route($org) === 'https://yandex.ru/maps/?rtext=~' . rawurlencode($office), 'Неверный конечный адрес.');
 $org['route'] = 'https://yandex.ru/maps/?rtext=~test&mode=routes';
 $org['plan'] = 'https://dev.polymap.ru/pkks?test=1&mode=preview';
 $valid = pkks_validate_org($org, $org);
-check_map(pkks_route($valid) === $org['route'] && $valid['plan'] === $org['plan'], 'Ссылки подменены.');
-foreach (['route'=>'https://example.invalid/maps/', 'plan'=>'javascript:void(0)'] as $key=>$url) {
+check_map($valid['route'] === $org['route'] && $valid['plan'] === $org['plan'], 'Ссылки подменены.');
+check_map(pkks_safe_https_url($valid['plan']), 'Допустимая ссылка не открывается.');
+
+foreach (['', 'Новый адрес', 'Санкт-Петербург, другой корпус'] as $address) {
+    $changed = $address === '' ? $org : ['office'=>$address] + $org;
+    $without = pkks_validate_org(['plan'=>''] + $changed, $org);
+    check_map($without['plan'] === '' && $without['route'] === $org['route'], 'Очистка ссылки затронула маршрут.');
+    check_map(pkks_validate_org($changed, $org)['plan'] === $org['plan'], 'Изменение адреса затронуло ссылку.');
+}
+check_map(!pkks_safe_https_url(null) && !pkks_safe_https_url(''), 'Ссылка должна отсутствовать.');
+foreach (['javascript:void(0)', 'http://example.invalid/', 'https://user@example.invalid/', 'https://bad\\path/'] as $url) {
+    check_map(!pkks_safe_https_url($url), 'Опасная ссылка попала на фотографию.');
     try {
-        pkks_validate_org([$key=>$url] + $org, $org);
+        pkks_validate_org(['plan'=>$url] + $org, $org);
     } catch (InvalidArgumentException $expected) {
         continue;
     }
-    throw new RuntimeException('Принята недопустимая ссылка.');
+    throw new RuntimeException('Редактор принял недопустимую ссылку.');
 }
-echo "Проверка адреса и ссылок пройдена.\n";
+try {
+    pkks_validate_org(['route'=>'https://example.invalid/maps/'] + $org, $org);
+    throw new RuntimeException('Редактор принял недопустимый маршрут.');
+} catch (InvalidArgumentException $expected) {
+}
+echo "Проверка ссылки на фотографии и сохранности маршрута пройдена.\n";

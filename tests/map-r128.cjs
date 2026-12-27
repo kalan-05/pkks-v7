@@ -1,132 +1,130 @@
-// Изолированный прототип №128. Все внешние переходы перехватываются до отправки.
+// №130 заменяет карту №128. Все внешние запросы перехватываются до отправки.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(process.env.PKKS_PLAYWRIGHT);
 const { firefox, webkit } = require(process.env.PW_SECOND);
-const root = 'http://127.0.0.1:44179';
+const root = 'http://127.0.0.1:44181';
 const plan = 'https://dev.polymap.ru/pkks';
-const link = '.map__actions a';
-const out = name => path.join(process.env.WK, name);
-const widths = [1440,320,360,375,390,414,480,576,768,992,1024,1200,1280,1920,2560];
+const dev = 'https://kavweb.ru/';
+const widths = [1440,390,320,360,375,379,380,412,414,430,431,432,480,576,739,740,768,992,1024,1025,1200,1280,1920,2560];
 const cases = widths.map(w => [w, w === 320 ? 568 : w === 360 ? 720 : w === 390 ? 844 : w === 768 ? 1024 : 900]);
 cases.push([844,390],[568,320],[1024,768]);
 
-async function test(name, type) {
-  const b = await type.launch();
-  const results = [];
+function geometry() {
+  const el = s => document.querySelector(s);
+  const box = s => el(s).getBoundingClientRect();
+  const style = s => getComputedStyle(el(s));
+  const bottom = '.site-footer__bottom p', link = '.site-footer__developer', label = link+' span';
+  const text = box(label), logo = box('.abk'), image = box('.imgEntrance img');
+  const contact = box('.contacts-content'), pay = box('.contacts-payment__button');
+  const nav = [...document.querySelectorAll('.site-footer__nav a')];
+  const outside = [...document.querySelectorAll('.contacts-panel *, #footer *')].some(e=>{
+    const r=e.getBoundingClientRect();
+    return r.x < -1 || r.right > innerWidth+1;
+  });
+  return {
+    overflow:document.documentElement.scrollWidth-innerWidth, outside,
+    separated:innerWidth>=740 ? contact.right<=image.left : contact.bottom<=image.top,
+    nav:nav.length===5 && nav.every((e,i)=>e.hash==='#link'+(i+1) && el(e.hash)?.tagName==='H2' && e.offsetHeight>=44),
+    copyright:el(bottom).textContent.includes('©') && el(bottom).textContent.includes(el('.site-footer__name').textContent),
+    font:style(label).fontSize, copyFont:style(bottom).fontSize, line:style(label).lineHeight,
+    typeface:style(label).fontFamily, width:logo.width, height:logo.height,
+    gap:logo.left-text.right, delta:logo.top+logo.height/2-text.top-text.height/2,
+    row:text.height<=parseFloat(style(label).lineHeight)+1 && box(link).height>=44,
+    photo:[image.width,image.height], caption:box('.imgEntrance__caption').top>=image.top,
+    payment:Math.abs(pay.width-pay.height)<1 && Math.abs(pay.bottom-pay.height/2-box('.contacts-panel').top)<1,
+    tail:Math.round(box('#footer').bottom-box('#smooth-content').bottom)
+  };
+}
+
+async function interactions(ctx,p,name,touch) {
+  const focus = ['.imgEntrance__link',...Array.from({length:5},(_,i)=>'.site-footer__nav a:nth-child('+(i+1)+')'),'.site-footer__developer'];
+  await p.locator('.contacts-list a[href^="mailto:"]').focus();
+  for (const selector of focus) {
+    await p.keyboard.press('Tab');
+    // В WebKit для Windows переход Tab по ссылкам зависит от системной настройки.
+    if (name==='webkit') await p.locator(selector).focus();
+    assert(await p.locator(selector).evaluate(e=>e===document.activeElement && e.matches(':focus-visible') && parseFloat(getComputedStyle(e).outlineWidth)>=2),selector);
+  }
+  for (const [selector,url] of [['.imgEntrance img',plan],['.imgEntrance__caption',plan],['.site-footer__developer',dev]]) {
+    const link=p.locator(selector);
+    await link.evaluate(e=>{
+      const s=window.ScrollSmoother?.get();
+      if(s) s.scrollTo(e,false,'center center');
+      else e.scrollIntoView({block:'center',behavior:'instant'});
+    });
+    await p.waitForTimeout(380);
+    const [popup]=await Promise.all([ctx.waitForEvent('page',{timeout:7500}),touch?link.tap():link.click()]);
+    await popup.waitForLoadState();
+    assert.equal(popup.url(),url);
+    await popup.close();
+  }
+}
+
+async function test(name,type) {
+  const b=await type.launch();
+  const results=[];
   let size;
   try {
-    for (const [width, height] of cases) {
-      size = width + 'x' + height;
-      const touch = width <= 768 || height < 800;
-      const ctx = await b.newContext({viewport:{width,height}, hasTouch:touch, locale:'ru-RU'});
-      const external = [], errors = [];
-      await ctx.route('**/*', route => {
-        const url = new URL(route.request().url());
-        if (url.origin === root) return route.continue();
+    for (const [width,height] of cases) {
+      size=width+'x'+height;
+      const touch=width<=768 || height<800;
+      const ctx=await b.newContext({viewport:{width,height},hasTouch:touch,locale:'ru-RU'});
+      const external=[],errors=[];
+      await ctx.route('**/*',route=>{
+        const url=new URL(route.request().url());
+        if (url.origin===root) return route.continue();
         external.push(url.href);
-        return route.fulfill({status:200, contentType:'text/plain', body:'Контроль перехода'});
+        return route.fulfill({status:200,contentType:'text/plain',body:'Контроль перехода'});
       });
-      const p = await ctx.newPage();
+      const p=await ctx.newPage();
       p.setDefaultTimeout(7500);
-      p.on('pageerror', e => errors.push(e.name));
-      p.on('console', m => { if (m.type() === 'error') errors.push(m.type()); });
-      p.on('response', r => { if (r.status() >= 400) errors.push(r.status()); });
-      const home = await p.goto(root+'/#map');
-      assert.equal(home.status(),200);
+      p.on('pageerror',e=>errors.push(e.name));
+      p.on('console',m=>{ if(m.type()==='error') errors.push(m.type()); });
+      p.on('response',r=>{ if(r.status()>=400) errors.push(r.status()); });
+      p.on('requestfailed',r=>{ if(new URL(r.url()).origin===root) errors.push(r.resourceType()); });
+      assert.equal((await p.goto(root+'/#link5')).status(),200);
       await p.evaluate(()=>document.fonts.ready);
-      await p.waitForTimeout(720);
-      const map = p.locator('.map__frame');
-      const logo = p.locator('.abk');
-      assert.equal(await p.locator('iframe, .sbp__direct, script[src*="contact-map"]').count(),0);
-      assert(await map.isVisible() && await p.locator('#plan-office').count() === 1);
-      const dims = await p.evaluate(() => {
-        const svg = document.querySelector('.pkks-plan');
-        const box = document.querySelector('.map__frame').getBoundingClientRect();
-        const texts = [...svg.querySelectorAll('text')].filter(e=>e.getBoundingClientRect().width>0);
-        const labels = texts.map(e=>e.getBoundingClientRect());
-        // Сравниваем контуры надписей с учётом наклона улиц.
-        const quads = texts.map(e=>{
-          const {x,y,width:w,height:h}=e.getBBox();
-          return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([a,b])=>new DOMPoint(a,b).matrixTransform(e.getScreenCTM()));
-        });
-        const separated = (a,b) => a.some((p,i)=>{
-          const q=a[(i+1)%4];
-          const proj=r=>(r.x-p.x)*(q.y-p.y)-(r.y-p.y)*(q.x-p.x);
-          return Math.max(...a.map(proj))<=Math.min(...b.map(proj)) || Math.max(...b.map(proj))<=Math.min(...a.map(proj));
-        });
-        const inside = r => r.x >= box.x-1 && r.y >= box.y-1 && r.right <= box.right+1 && r.bottom <= box.bottom+1;
-        const matrix = [...svg.querySelectorAll('use[href="#plan-area"]')].find(e=>e.getBoundingClientRect().width>0).getScreenCTM();
-        const pin = [...svg.querySelectorAll('use[href="#plan-pin"]')].find(e=>e.getBoundingClientRect().width>0).getBoundingClientRect();
-        const actions = [...document.querySelectorAll('.map__actions a')].map(e=>e.getBoundingClientRect());
-        const l = document.querySelector('.abk').getBoundingClientRect();
-        return {
-          width:Math.round(box.width), height:Math.round(box.height),
-          overflow:document.documentElement.scrollWidth-innerWidth,
-          clipped:labels.some(r=>!inside(r)) || !inside(pin) || matrix.a*(-12)+matrix.e<box.left || matrix.a*148+matrix.e>box.right,
-          overlap:quads.some((a,i)=>quads.slice(i+1).some(r=>!separated(a,r)&&!separated(r,a))),
-          distorted:Math.abs(matrix.a-matrix.d)>0.001,
-          labels:labels.length, font: getComputedStyle(svg).fontFamily,
-          logo:l.width/l.height, buttons: actions.every(r=>r.height>=43 && r.left>=0 && r.right<=innerWidth+1),
-          row:Math.abs(actions[1].y-actions[0].y)<1
-        };
-      });
-      assert(!dims.overflow && !dims.clipped && !dims.distorted && !dims.overlap && dims.buttons && dims.labels>=4, JSON.stringify(dims));
-      assert(dims.font.includes('Manrope') && Math.abs(dims.logo-81/49)<0.02);
-      if (width>=1024) assert(dims.row);
-      if (width<=414) assert(!dims.row);
-      assert.equal(await logo.getAttribute('src'),'img/kavweb-on-dark.svg');
-      assert.equal(await logo.getAttribute('alt'),'KAVWEB');
-      assert(await logo.evaluate(e=>e.complete && e.naturalWidth>0));
-      const route = await p.locator(link).first().getAttribute('href');
-      assert.equal(new URL(route).searchParams.get('rtext'),'~197374, г. Санкт-Петербург, ул. Савушкина, д. 115, к. 1, пом. 24Н');
-      assert.equal(new URL(route).origin,'https://yandex.ru');
-      const links = ['.address','.contacts-list a.phone[href^="https"]','.imgEntrance__link','.map__frame','.map__actions a:last-child','.map__actions a:first-child','.site-footer__developer'];
-      const expected = [plan,plan,plan,plan,plan,route,'https://kavweb.ru/'];
-      for (const [i,s] of links.entries()) {
-        const el=p.locator(s);
-        assert.equal(await el.getAttribute('href'),expected[i]);
-        assert.equal(await el.getAttribute('target'),'_blank');
-        assert.equal(await el.getAttribute('rel'),'noopener noreferrer');
-        assert(await el.evaluate(e=>!!(e.getAttribute('aria-label')||e.textContent.trim())));
+      await p.locator('.imgEntrance img').evaluate(async e=>{e.loading='eager';await e.decode();});
+      await p.waitForTimeout(700);
+      assert.equal(await p.locator('iframe,.sbp__direct,script[src*="contact-map"],.map,.map__frame,.map__actions,.pkks-plan,a[href*="rtext="],.contacts-list div:first-child a,#footer a[href^="tel:"],#footer a[href^="mailto:"]').count(),0);
+      assert.equal(await p.locator('a[href*="polymap.ru"]').count(),1);
+      assert.equal(await p.locator('.imgEntrance__link .imgEntrance__caption').count(),1);
+      assert.equal(await p.locator('#footer a').count(),6);
+      for (const protocol of ['tel:','mailto:']) assert(await p.locator('.contacts-list a[href^="'+protocol+'"]').count());
+      for (const [s,url] of [['.imgEntrance__link',plan],['.site-footer__developer',dev]]) {
+        const link=p.locator(s);
+        assert.equal(await link.getAttribute('href'),url);
+        assert.equal(await link.getAttribute('target'),'_blank');
+        assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+        assert(await link.evaluate(e=>!!(e.getAttribute('aria-label')||e.textContent.trim())));
       }
+      assert(await p.locator('.abk').evaluate(e=>e.complete && e.naturalWidth>0 && e.alt==='KAVWEB' && e.getAttribute('src')==='img/kavweb-on-dark.svg'));
+      const d=await p.evaluate(geometry);
+      assert(!d.overflow && !d.outside && d.separated && d.nav && d.copyright && d.payment && d.caption && Math.abs(d.tail)<=1,JSON.stringify(d));
+      assert(d.font==='13px' && d.copyFont===d.font && d.typeface.includes('Manrope') && d.width===27 && Math.abs(d.height-27*49/81)<0.6 && d.row && Math.abs(d.delta+2)<0.6 && Math.abs(d.gap-7)<0.6,JSON.stringify(d));
       assert.deepEqual(external,[]);
-      assert.equal(await p.locator('#plan-parking rect').count(),2);
-      assert.equal(await p.locator('.pkks-plan text').filter({hasText:'Вход'}).count(),2);
-      if ([1440,390].includes(width)) {
-        await map.focus();
-        for (const s of ['.map__credit','.map__actions a:first-child','.map__actions a:last-child']) {
-          if (name === 'webkit') await p.locator(s).focus(); // WebKit Windows пропускает ссылки при Tab.
-          else await p.keyboard.press('Tab');
-          assert(await p.locator(s).evaluate(e=>e===document.activeElement));
-        }
-        for (const [i,s] of links.entries()) {
-          const el=p.locator(s);
-          await el.evaluate(e=>{
-            const smoother=window.ScrollSmoother?.get();
-            if(smoother) smoother.scrollTo(e,false,'center center');
-            else e.scrollIntoView({block:'center',behavior:'instant'});
-          });
-          await p.waitForTimeout(390);
-          const opened=ctx.waitForEvent('page',{timeout:5500});
-          if (name === 'webkit' && !touch && i === 3) await el.press('Enter');
-          else if (touch) await el.tap(); else await el.click();
-          const popup=await opened;
-          await popup.waitForLoadState();
-          assert.equal(popup.url(),expected[i]);
-          await popup.close();
-        }
-        assert.deepEqual(external,expected);
+      if ([1440,390,320,768].includes(width)) {
+        await p.addScriptTag({path:process.env.AXE});
+        const issues=await p.evaluate(async()=> (await axe.run(document.querySelectorAll('.contacts-panel,#footer'))).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));
+        assert.deepEqual(issues,[]);
       }
+      if ([390,1440].includes(width)) {
+        await interactions(ctx,p,name,touch);
+        assert.deepEqual(external,[plan,plan,dev]);
+      }
+      await p.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+      const zoom=await p.evaluate(geometry);
+      assert(zoom.font==='26px' && !zoom.outside && zoom.separated && zoom.caption && zoom.row,JSON.stringify(zoom));
       assert.deepEqual(errors,[]);
-      results.push({size,dims,transitions:external.length,errors});
-      fs.writeFileSync(out('map-'+name+'.json'),JSON.stringify(results));
+      results.push({size,d,zoom,transitions:external.length,errors});
+      fs.writeFileSync(path.join(process.env.WK,'contacts-'+name+'.json'),JSON.stringify(results));
       await ctx.close();
     }
     console.log(name,results.length);
-  } catch (e) {
-    console.error(name,size,e.message.slice(0,320),e.stack.split('\n').filter(l=>l.includes('.cjs:')).slice(-1));
+  } catch(e) {
+    console.error(name,size,e.message.slice(0,600),e.stack.split('\n').filter(l=>l.includes('.cjs:')).slice(-1));
     process.exitCode=1;
   } finally {await b.close();}
 }

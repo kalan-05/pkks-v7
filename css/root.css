@@ -146,7 +146,6 @@ body {
   --pkks-details-payment-gap: clamp(36px, 3.6vw, 52px);
   --pkks-payment-button-size: clamp(150px, 14vw, 190px);
   --pkks-payment-contact-clearance: 24px;
-  --pkks-map-start: clamp(28px, 3.5vw, 48px);
   --pkks-footer-start: clamp(30px, 3.2vw, 44px);
   --width-img: calc(var(--index) * 30);
   --border-radius: 16px;
@@ -172,7 +171,6 @@ body {
     --pkks-details-payment-gap: clamp(24px, 7vw, 36px);
     --pkks-payment-button-size: clamp(140px, 42vw, 190px);
     --pkks-payment-contact-clearance: 18px;
-    --pkks-map-start: clamp(24px, 7vw, 34px);
     --pkks-footer-start: clamp(24px, 7vw, 34px);
   }
 }

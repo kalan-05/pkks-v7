@@ -24,7 +24,8 @@ function pkks_content(string $section): array
     if ($initial !== null && !is_file($path)) {
         return $initial;
     }
-    $data = pkks_load_json($path) + ($initial ?? []);
+    // В сохранённых контактах отсутствующая ссылка не должна возникать из исходных значений.
+    $data = pkks_load_json($path) + ($section === 'organization' ? ['plan'=>''] : []) + ($initial ?? []);
     if ($section === 'payment' && !pkks_payment_matches($data)) {
         $data['enabled'] = false;
         $data['image'] = '';
@@ -129,17 +130,11 @@ function pkks_phones(array $org, string $class): string
     return implode(', ', $links) . ' ' . pkks_escape($org['phoneNote']);
 }
 
-// Схема привязана к корпусу. Редактор по-прежнему принимает любой корректный адрес.
-function pkks_map_matches_office(string $office): bool
+// Одинаковая проверка ссылок при сохранении и при выводе фотографии.
+function pkks_safe_https_url(mixed $url): bool
 {
-    $address = preg_replace('/[\s,.\x{00a0}]+/u', '', $office);
-    return preg_match('/^(?:197374)?(?:г(?:ород)?)?Санкт[-–—]?Петербург(?:ул(?:ица)?)?Савушкина'
-        . '(?:д(?:ом)?)?115к(?:орп(?:ус)?)?1(?:пом(?:ещение)?24[НH])?(?:лит(?:ера?)?А)?$/iuD', $address) === 1;
-}
-
-function pkks_route(array $org): string
-{
-    return $org['route'] ?: 'https://yandex.ru/maps/?rtext=~' . rawurlencode($org['office']);
+    return is_string($url) && str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL)
+        && !str_contains($url, '\\') && parse_url($url, PHP_URL_USER) === null;
 }
 
 function pkks_structured(array $org): array

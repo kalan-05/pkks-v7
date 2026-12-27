@@ -79,7 +79,7 @@
     about:'О нас', aboutLead:'Описание конторы', history:'История', historyLead:'Введение в историю', license:'Номер лицензии', licenseDate:'Дата лицензии',
     licenseBody:'Описание лицензии', services:'Услуги', servicesLead:'Введение в услуги', prices:'Цена', priceLead:'Пояснение к прайсу', priceHeader:'Заголовок тарифов',
     noteHeader:'Заголовок примечаний', details:'Реквизиты', payment:'Оплата услуг', contacts:'Контакты', footer:'Описание в подвале',
-    navigation:'Заголовок навигации', copyright:'Надпись перед названием организации', developer:'Подпись разработчика',
+    navigation:'Название навигации для программ чтения с экрана', copyright:'Надпись перед названием организации', developer:'Подпись разработчика',
     pageTitle:'Заголовок страницы', meta:'Описание страницы', social:'Описание для социальных сетей'
   };
   function block(title, keys) {
@@ -107,8 +107,8 @@
     field(tax,draft,'vat',words.vat,'area');
     field(tax,draft,'extra',words.extra,'area');
     const contacts = block('Контакты и проезд','phone otherPhone phoneNote email office plan route');
-    hint(contacts,'Если маршрут не указан, кнопка откроет Яндекс Карты с адресом офиса.');
-    hint(contacts,'При переезде попросите технического администратора обновить схему проезда. Если адрес не совпадает со схемой, на сайте останутся только кнопки маршрута и схемы входа.');
+    hint(contacts,'Ссылка на схему входа открывается при нажатии на фотографию фасада. Оставьте поле пустым, чтобы показать только фотографию.');
+    hint(contacts,'Маршрут сохраняется в кабинете. Кнопки маршрута на сайте нет.');
     block('Время работы','days opens closes schedule');
   }
   function texts() {

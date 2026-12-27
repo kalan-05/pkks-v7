@@ -58,7 +58,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
   <!-- CSS -->
   <link rel="stylesheet" href="css/normalize.css">
   <link rel="stylesheet" href="css/nav.css?v=122r1">
-  <link rel="stylesheet" href="css/root.css?v=017a-r5">
+  <link rel="stylesheet" href="css/root.css?v=130r1">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/1_hero-section.css?v=008g">
   <link rel="stylesheet" href="css/2_about.css?v=122r1">
@@ -66,7 +66,7 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
   <link rel="stylesheet" href="css/4_services.css?v=122r1">
   <link rel="stylesheet" href="css/5_price.css?v=122r1">
   <link rel="stylesheet" href="css/6_details.css?v=122r1">
-  <link rel="stylesheet" href="css/7_contacts.css?v=128r1">
+  <link rel="stylesheet" href="css/7_contacts.css?v=130r1">
 
   <!-- Fonts Preload -->
   <link rel="preload" href="./font/manrope-cyrillic-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -330,87 +330,73 @@ $pricesData = pkks_prices_public($pricesData, $org, $text);
           </div>
         </div>
 
-        <div class="contacts-panel">
+        <div class="contacts-panel" id="map">
           <div class="contacts-panel__container container">
-            <div class="contact-title">
+            <div class="contacts-content">
               <h2 id="link5"><?= pkks_escape($text['contacts']) ?></h2>
+              <dl class="contacts-list">
+                <div>
+                  <dt>Адрес</dt>
+                  <dd><?= pkks_escape($org['office']) ?></dd>
+                </div>
+                <div>
+                  <dt>Телефон</dt>
+                  <dd><?= pkks_phones($org, 'phone') ?></dd>
+                </div>
+                <div>
+                  <dt>Электронная почта</dt>
+                  <dd><a href="mailto:<?= pkks_escape($org['email']) ?>"><?= pkks_escape($org['email']) ?></a></dd>
+                </div>
+                <?php if (trim($org['schedule']) !== ''): ?>
+                <div>
+                  <dt>Режим работы</dt>
+                  <dd><?= pkks_escape($org['schedule']) ?></dd>
+                </div>
+                <?php endif; ?>
+              </dl>
             </div>
 
-            <div class="contact-row">
-              <div class="contact-column">
-                <div class="contacts-content">
-                  <a class="address" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer" aria-label="Адрес — открыть схему проезда">АДРЕС</a>
-                  <ul class="contacts-list">
-                    <li><?= pkks_escape($org['office']) ?> <a class="phone" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer" aria-label="Открыть схему проезда">(схема проезда)</a></li>
-                    <li>
-                      <span class="contacts-list__label">Телефон:</span>
-                      <?= pkks_phones($org, 'phone') ?>
-                    </li>
-                    <li><span class="contacts-list__label">Электронная почта:</span>
-                      <a class="phone" href="mailto:<?= pkks_escape($org['email']) ?>"><?= pkks_escape($org['email']) ?></a>
-                    </li>
-                    <?php if ($org['schedule'] !== ''): ?><li><?= pkks_escape($org['schedule']) ?></li><?php endif; ?>
-                  </ul>
-                </div>
-              </div>
-              <div class="imgEntrance">
-                <a class="imgEntrance__link"
-                  href="<?= pkks_escape($org['plan']) ?>"
-                  target="_blank" rel="noopener noreferrer"
-                    aria-label="Фотография входа — открыть схему проезда"><img src="img/offic.webp" title="Офис · <?= pkks_escape($org['company']) ?>"
-                    alt="Вход · <?= pkks_escape($org['company']) ?>" loading="lazy" decoding="async" width="1350"
-                    height="1060"></a>
-              </div>
+            <?php $hasPlan = pkks_safe_https_url($org['plan'] ?? null); ?>
+            <div class="imgEntrance">
+              <?php if ($hasPlan): ?>
+              <a class="imgEntrance__link" href="<?= pkks_escape($org['plan']) ?>"
+                 target="_blank" rel="noopener noreferrer" aria-label="Схема входа в PolyMap (откроется в новой вкладке)">
+              <?php endif; ?>
+                <img src="img/offic.webp" alt="Вход · <?= pkks_escape($org['company']) ?>"
+                     loading="lazy" decoding="async" width="1350" height="1060">
+              <?php if ($hasPlan): ?>
+                <span class="imgEntrance__caption">Схема входа <span aria-hidden="true">↗</span></span>
+              </a>
+              <?php endif; ?>
             </div>
           </div>
         </div>
       </section>
-
-      <div class="map container" id="map">
-        <?php if (pkks_map_matches_office($org['office']) && is_readable(__DIR__ . '/img/pkks-map.svg')): ?>
-        <div class="map__art">
-          <?php readfile(__DIR__ . '/img/pkks-map.svg'); ?>
-          <a class="map__frame" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer"
-             aria-label="Открыть схему проезда в PolyMap" aria-describedby="plan-description"></a>
-        </div>
-        <a class="map__credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© Участники OpenStreetMap</a>
-        <?php endif; ?>
-        <div class="map__actions details-list__actions">
-          <a class="details-list__action details-list__action--primary" href="<?= pkks_escape(pkks_route($org)) ?>" target="_blank" rel="noopener noreferrer">Построить маршрут</a>
-          <a class="details-list__action" href="<?= pkks_escape($org['plan']) ?>" target="_blank" rel="noopener noreferrer">Схема входа · PolyMap</a>
-        </div>
-      </div>
       </div>
         </main>
 
         <footer id="footer" class="site-footer sectionEight-copyright" role="contentinfo">
           <div class="site-footer__container container">
-            <div class="site-footer__brand">
-              <p class="site-footer__name"><?= pkks_escape($org['short']) ?></p>
-              <p class="site-footer__description"><?= pkks_escape($text['footer']) ?></p>
-            </div>
+            <div class="site-footer__main">
+              <div class="site-footer__brand">
+                <p class="site-footer__name"><?= pkks_escape($org['short']) ?></p>
+                <p class="site-footer__description"><?= pkks_escape($text['footer']) ?></p>
+              </div>
 
-            <nav class="site-footer__nav" aria-label="Навигация в подвале">
-              <p class="site-footer__heading"><?= pkks_escape($text['navigation']) ?></p>
-              <a href="#link1"><?= pkks_escape($text['footer0']) ?></a>
-              <a href="#link2"><?= pkks_escape($text['footer1']) ?></a>
-              <a href="#link3"><?= pkks_escape($text['footer2']) ?></a>
-              <a href="#link4"><?= pkks_escape($text['footer3']) ?></a>
-              <a href="#link5"><?= pkks_escape($text['footer4']) ?></a>
-            </nav>
-
-            <div class="site-footer__contacts">
-              <p class="site-footer__heading"><?= pkks_escape($text['footer4']) ?></p>
-              <a href="tel:<?= pkks_phone_uri($org['phone']) ?>"><?= pkks_escape($org['phone']) ?></a>
-              <a href="mailto:<?= pkks_escape($org['email']) ?>"><?= pkks_escape($org['email']) ?></a>
-              <span><?= pkks_escape($org['office']) ?></span>
+              <nav class="site-footer__nav" aria-label="<?= pkks_escape($text['navigation']) ?>">
+                <a href="#link1"><?= pkks_escape($text['footer0']) ?></a>
+                <a href="#link2"><?= pkks_escape($text['footer1']) ?></a>
+                <a href="#link3"><?= pkks_escape($text['footer2']) ?></a>
+                <a href="#link4"><?= pkks_escape($text['footer3']) ?></a>
+                <a href="#link5"><?= pkks_escape($text['footer4']) ?></a>
+              </nav>
             </div>
 
             <div class="site-footer__bottom">
-            <p><?= pkks_escape($text['copyright']) ?> <?= pkks_escape($org['company']) ?></p>
+              <p><?= pkks_escape($text['copyright']) ?> <?= pkks_escape($org['company']) ?></p>
               <a class="site-footer__developer" href="https://kavweb.ru/" target="_blank" rel="noopener noreferrer">
                 <span><?= pkks_escape($text['developer']) ?></span>
-                <img class="abk" src="img/kavweb-on-dark.svg" title="Разработчик - KAVWEB" alt="KAVWEB" width="81" height="49">
+                <img class="abk" src="img/kavweb-on-dark.svg" alt="KAVWEB" width="81" height="49">
               </a>
             </div>
           </div>

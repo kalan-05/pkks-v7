@@ -21,7 +21,7 @@ function pkks_plain(mixed $v, string $label, int $max = 300, bool $required = tr
 function pkks_validate_org(array $input, array $old): array
 {
     $out = [];
-    $optional = ['otherPhone','legal','phoneNote','schedule','vat','route','extra','days'];
+    $optional = ['otherPhone','legal','phoneNote','schedule','vat','plan','route','extra','days'];
     foreach (pkks_defaults()['organization'] as $key=>$unused) {
         $out[$key] = pkks_plain($input[$key] ?? null, 'Сведения организации', 600, !in_array($key, $optional, true));
     }
@@ -37,8 +37,7 @@ function pkks_validate_org(array $input, array $old): array
         $url=$out[$key];
         if ($url === '') { continue; }
         $host = strtolower((string)parse_url($url, PHP_URL_HOST));
-        pkks_check(filter_var($url, FILTER_VALIDATE_URL) && str_starts_with($url, 'https://') && !str_contains($url, '\\')
-            && !parse_url($url, PHP_URL_USER) && ($key !== 'route' || (in_array($host, ['yandex.ru','yandex.com','www.yandex.ru','maps.yandex.ru','yandex.by'], true)
+        pkks_check(pkks_safe_https_url($url) && ($key !== 'route' || (in_array($host, ['yandex.ru','yandex.com','www.yandex.ru','maps.yandex.ru','yandex.by'], true)
             && (str_starts_with((string)parse_url($url, PHP_URL_PATH), '/maps/') || $host === 'maps.yandex.ru'))),
             $key === 'route' ? 'Укажите защищённую ссылку на Яндекс Карты или оставьте поле пустым.' : 'Для схемы проезда нужна ссылка с https://');
     }
